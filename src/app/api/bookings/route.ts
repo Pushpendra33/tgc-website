@@ -1,0 +1,113 @@
+import { NextResponse } from "next/server";
+import { z } from "zod";
+import { HOLD_MINUTES, isSlotFree, planAllowsDate } from "@/lib/booking";
+import { stillFits } from "@/lib/confirm";
+import { newId, newToken, repo, type Booking } from "@/lib/db";
+import { createOrder, demoPayments, razorpayConfigured } from "@/lib/razorpay";
+import { findPlan, quote } from "@/lib/services";
+import { addDays, istNow, isValidDate } from "@/lib/time";
+
+export const dynamic = "force-dynamic";
+
+const Body = z.object({
+  planId: z.string().min(1),
+  date: z.string().refine(isValidDate, "Pick a valid date."),
+  startHour: z.number().int().min(0).max(23).nullable().optional(),
+  hours: z.number().int().min(1).max(12).optional(),
+  persons: z.number().int().min(1).max(50).optional(),
+  months: z.number().int().min(1).max(12).optional(),
+  customer: z.object({
+    name: z.string().trim().min(2, "Enter your name.").max(80),
+    email: z.string().trim().email("Enter a valid email."),
+    phone: z.string().trim().regex(/^[+\d][\d\s-]{9,15}$/, "Enter a valid mobile number."),
+    organisation: z.string().trim().max(120).optional(),
+    notes: z.string().trim().max(500).optional(),
+  }),
+});
+
+export async function POST(req: Request) {
+  const parsed = Body.safeParse(await req.json().catch(() => null));
+  if (!parsed.success) {
+    return NextResponse.json({ error: parsed.error.issues[0]?.message || "Check the form and try again." }, { status: 400 });
+  }
+  const input = parsed.data;
+  const found = findPlan(input.planId);
+  if (!found) return NextResponse.json({ error: "That plan no longer exists." }, { status: 400 });
+  const { service, plan } = found;
+
+  if (!razorpayConfigured() && !demoPayments()) {
+    return NextResponse.json({ error: "Online payments aren't switched on yet. Please call or WhatsApp us to book." }, { status: 503 });
+  }
+
+  const today = istNow().date;
+  if (input.date < today || input.date > addDays(today, 90)) {
+    return NextResponse.json({ error: "Bookings open up to 90 days ahead." }, { status: 400 });
+  }
+  if (!planAllowsDate(plan, input.date)) {
+    return NextResponse.json({ error: "This plan isn't available on that day." }, { status: 400 });
+  }
+
+  const q = quote(plan, input);
+  if (plan.mode === "slot") {
+    if (input.startHour == null) return NextResponse.json({ error: "Pick a start time." }, { status: 400 });
+    if (!(await isSlotFree(plan, input.date, input.startHour, q.hours, q.persons))) {
+      return NextResponse.json({ error: "Someone just took that slot. Pick another time." }, { status: 409 });
+    }
+  }
+
+  const now = new Date();
+  const booking: Booking = {
+    id: newId("TGC"),
+    status: "pending",
+    serviceId: service.id,
+    serviceName: service.name,
+    planId: plan.id,
+    planLabel: plan.label,
+    mode: plan.mode,
+    claims: plan.claims,
+    date: input.date,
+    startHour: plan.mode === "slot" ? input.startHour! : null,
+    hours: q.hours,
+    persons: q.persons,
+    months: plan.unit === "per_person_month" ? Math.max(1, input.months ?? 1) : 1,
+    lineLabel: q.lineLabel,
+    subtotal: q.subtotal,
+    tax: q.tax,
+    amount: q.total,
+    customer: input.customer,
+    accessToken: newToken(),
+    holdUntil: new Date(now.getTime() + HOLD_MINUTES * 60000).toISOString(),
+    createdAt: now.toISOString(),
+    notifications: [],
+  };
+
+  try {
+    const r = repo();
+    await r.insertBooking(booking);
+    if (!(await stillFits(booking))) {
+      await r.updateBooking(booking.id, { status: "expired" });
+      return NextResponse.json({ error: "Someone just took that slot. Pick another time." }, { status: 409 });
+    }
+
+    if (demoPayments()) {
+      return NextResponse.json({ bookingId: booking.id, token: booking.accessToken, amount: booking.amount, demo: true });
+    }
+
+    const order = await createOrder(booking.amount, booking.id, {
+      booking_id: booking.id,
+      service: `${service.name} — ${plan.label}`,
+      date: booking.date,
+    });
+    await r.updateBooking(booking.id, { razorpay: { orderId: order.id } });
+    return NextResponse.json({
+      bookingId: booking.id,
+      token: booking.accessToken,
+      amount: booking.amount,
+      order,
+      keyId: process.env.RAZORPAY_KEY_ID,
+    });
+  } catch (err) {
+    console.error("create booking", err);
+    return NextResponse.json({ error: "We couldn't start the payment. Try again, or WhatsApp us to book." }, { status: 500 });
+  }
+}

@@ -1,0 +1,61 @@
+/**
+ * ONE place for every venue detail. Fill the empty strings before launch —
+ * the address + phone feed Google (JSON-LD LocalBusiness), the footer,
+ * the contact page and every booking confirmation email / WhatsApp.
+ * Empty fields are simply hidden, never shown as placeholders.
+ */
+export const site = {
+  name: "Techeve Gaming & Coworking",
+  shortName: "TGC",
+  legalName: "Techeve",
+  tagline: "Work, play and create under one roof",
+  description:
+    "Jaipur's first gaming + coworking space by Techeve. Affordable coworking from ₹199/hour, table tennis, chess and carrom, a podcast & photoshoot studio, a projector meeting room, movie screenings, party bookings, internships and startup incubation — all under one roof.",
+  url: process.env.NEXT_PUBLIC_SITE_URL || "https://tgc.techeve.in",
+
+  // ── Contact (fill these) ───────────────────────────────────────────
+  phone: "", // e.g. "+91 98XXXXXXXX"  (used in tel: links + JSON-LD)
+  whatsapp: "", // digits only with country code, e.g. "9198XXXXXXXX"
+  email: "techevejaipur@gmail.com",
+  address: {
+    street: "", // e.g. "Plot 12, 1st floor, XYZ Road"
+    locality: "", // e.g. "Malviya Nagar"
+    city: "Jaipur",
+    region: "Rajasthan",
+    postalCode: "", // e.g. "302017"
+    country: "IN",
+  },
+  geo: { lat: 26.9124, lng: 75.7873 }, // replace with the exact pin from Google Maps
+  mapsUrl: "https://share.google/vvxffGqalZCle1Kcz",
+  mapsEmbedUrl: "", // Google Maps → Share → Embed a map → paste the src="" URL here
+
+  hours: {
+    weekdays: { open: "09:00", close: "19:00" },
+    note: "Mon–Fri, 9 am – 7 pm. Weekends by slot availability.",
+  },
+
+  // ── Techeve ecosystem links ────────────────────────────────────────
+  links: {
+    techeve: "https://www.techeve.in",
+    academy: "https://www.techeve.in/academy",
+    academyPrograms: "https://www.techeve.in/academy#programs",
+    events: "https://www.techeve.in/events",
+  },
+  social: {
+    instagram: "https://www.instagram.com/tgc.in",
+    instagramTecheve: "https://www.instagram.com/techevein",
+    linkedin: "https://www.linkedin.com/company/techeve",
+    x: "https://x.com/techevein",
+    youtube: "",
+  },
+} as const;
+
+export function fullAddress(): string {
+  const a = site.address;
+  return [a.street, a.locality, a.city, a.region, a.postalCode].filter(Boolean).join(", ");
+}
+
+export function whatsappLink(text: string): string | null {
+  if (!site.whatsapp) return null;
+  return `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(text)}`;
+}

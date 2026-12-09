@@ -1,0 +1,147 @@
+import type { Booking, Enquiry } from "../db";
+import { fullAddress, site } from "../site";
+import { formatDate, formatRange } from "../time";
+import { inr } from "../services";
+
+const esc = (s: string) =>
+  s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+
+export function whenText(b: Booking): string {
+  if (b.mode === "package") return `Starts ${formatDate(b.date)}`;
+  return `${formatDate(b.date)}, ${formatRange(b.startHour!, b.hours)}`;
+}
+
+export function receiptUrl(b: Booking): string {
+  return `${site.url}/booking/${b.id}?t=${b.accessToken}`;
+}
+
+export function locationText(): string {
+  return fullAddress() || `${site.address.city}, ${site.address.region}`;
+}
+
+export function bookingEmail(b: Booking) {
+  const subject = `Booking confirmed · ${b.serviceName} · ${b.id}`;
+  const rows: [string, string][] = [
+    ["Booking ID", b.id],
+    ["Space", `${b.serviceName} — ${b.planLabel}`],
+    ["When", whenText(b)],
+    [b.mode === "package" ? "Members" : "Guests", String(b.persons)],
+    ["Name", b.customer.name],
+    ["Phone", b.customer.phone],
+  ];
+  const billRows: [string, string][] = [[b.lineLabel, inr(b.subtotal)]];
+  if (b.tax > 0) billRows.push([`GST`, inr(b.tax)]);
+
+  const html = `<!doctype html><html><body style="margin:0;background:#f2f3f5;font-family:Arial,Helvetica,sans-serif;color:#17181b">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#ffffff;border-radius:14px;overflow:hidden">
+<tr><td style="background:#17181b;padding:22px 28px;border-bottom:4px solid #ffb85c">
+  <img src="${site.url}/brand/tgc-logo-wordmark-light.png" width="200" height="43" alt="Techeve Gaming and Co-working" style="display:block;border:0;width:200px;height:auto" />
+  <div style="font-size:13px;color:#b9bcc4;margin-top:8px">Jaipur</div>
+</td></tr>
+<tr><td style="padding:28px">
+  <h1 style="margin:0 0 6px;font-size:22px">You're booked, ${esc(b.customer.name.split(" ")[0])} 🎉</h1>
+  <p style="margin:0 0 20px;color:#555;font-size:15px">Your payment went through and your slot is locked in. Show this email (or the booking ID) at the front desk.</p>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:14px;border-collapse:collapse">
+  ${rows.map(([k, v]) => `<tr><td style="padding:8px 0;color:#777;width:38%;border-bottom:1px solid #eee">${k}</td><td style="padding:8px 0;font-weight:600;border-bottom:1px solid #eee">${esc(v)}</td></tr>`).join("")}
+  </table>
+  <h2 style="font-size:16px;margin:26px 0 8px">Bill</h2>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:14px;border-collapse:collapse;background:#fafafa;border-radius:8px">
+  ${billRows.map(([k, v]) => `<tr><td style="padding:10px 12px">${esc(k)}</td><td align="right" style="padding:10px 12px">${v}</td></tr>`).join("")}
+  <tr><td style="padding:12px;font-weight:700;border-top:2px solid #17181b">Total paid</td><td align="right" style="padding:12px;font-weight:700;border-top:2px solid #17181b">${inr(b.amount)}</td></tr>
+  </table>
+  <p style="font-size:12px;color:#888;margin:8px 0 0">Payment ID: ${esc(b.razorpay?.paymentId || "—")} · Paid via Razorpay</p>
+  <h2 style="font-size:16px;margin:26px 0 8px">Getting here</h2>
+  <p style="margin:0;font-size:14px;line-height:1.6">${esc(locationText())}<br/><a href="${site.mapsUrl}" style="color:#1596bb">Open in Google Maps</a>${site.phone ? `<br/>Call us: <a href="tel:${site.phone}" style="color:#1596bb">${site.phone}</a>` : ""}</p>
+  <p style="margin:24px 0 0"><a href="${receiptUrl(b)}" style="display:inline-block;background:#24d2f8;color:#1c1d21;text-decoration:none;padding:12px 20px;border-radius:8px;font-weight:700">View or download receipt</a></p>
+  <p style="font-size:12px;color:#888;margin:24px 0 0;line-height:1.6">Need to reschedule? Reply to this email or message us at least 12 hours before your slot. Calendar invite attached.</p>
+</td></tr>
+<tr><td style="background:#f7f7f8;padding:16px 28px;font-size:12px;color:#888">A <a href="${site.links.techeve}" style="color:#888">Techeve</a> space · <a href="${site.url}" style="color:#888">${site.url.replace("https://", "")}</a></td></tr>
+</table></td></tr></table></body></html>`;
+
+  const text = `Booking confirmed — ${b.id}
+${b.serviceName} (${b.planLabel})
+${whenText(b)}
+Guests: ${b.persons}
+Total paid: ${inr(b.amount)} (Razorpay ${b.razorpay?.paymentId || ""})
+Location: ${locationText()} — ${site.mapsUrl}
+Receipt: ${receiptUrl(b)}`;
+  return { subject, html, text };
+}
+
+export function adminBookingEmail(b: Booking) {
+  return {
+    subject: `🟢 New booking ${b.id} · ${b.serviceName} · ${inr(b.amount)}`,
+    text: `New paid booking
+ID: ${b.id}
+${b.serviceName} — ${b.planLabel}
+${whenText(b)}
+Guests: ${b.persons}
+Customer: ${b.customer.name} | ${b.customer.phone} | ${b.customer.email}
+Org: ${b.customer.organisation || "-"}
+Notes: ${b.customer.notes || "-"}
+Amount: ${inr(b.amount)} | Razorpay: ${b.razorpay?.paymentId}
+Receipt: ${receiptUrl(b)}`,
+  };
+}
+
+export function adminEnquiryEmail(e: Enquiry) {
+  return {
+    subject: `📩 New ${e.kind} enquiry from ${e.name}`,
+    text: `Kind: ${e.kind}
+Name: ${e.name}
+Phone: ${e.phone}
+Email: ${e.email}
+Date: ${e.date || "-"}
+Guests: ${e.guests ?? "-"}
+${Object.entries(e.meta || {}).map(([k, v]) => `${k}: ${v}`).join("\n")}
+Message:
+${e.message || "-"}`,
+  };
+}
+
+export function enquiryAckEmail(e: Enquiry) {
+  return {
+    subject: `We got your ${e.kind} enquiry · TGC Jaipur`,
+    text: `Hi ${e.name.split(" ")[0]},
+
+Thanks for reaching out to Techeve Gaming & Coworking. We've received your ${e.kind} enquiry and will call you on ${e.phone} within one working day.
+
+${site.url}
+— Team TGC`,
+  };
+}
+
+/** Plain text used by SMS + WhatsApp fallback. Keep under ~300 chars. */
+export function shortMessage(b: Booking): string {
+  return `TGC booking ${b.id} confirmed: ${b.serviceName}, ${whenText(b)}, ${b.persons} guest(s), paid ${inr(b.amount)}. ${site.mapsUrl}`;
+}
+
+/** iCalendar invite for slot bookings. */
+export function ics(b: Booking): string | null {
+  if (b.mode !== "slot" || b.startHour == null) return null;
+  const ymd = b.date.replace(/-/g, "");
+  const pad = (n: number) => String(n).padStart(2, "0");
+  // IST = UTC+5:30, convert to UTC for portability
+  const toUtc = (h: number) => {
+    const [y, m, d] = b.date.split("-").map(Number);
+    const dt = new Date(Date.UTC(y, m - 1, d, h, 0) - 330 * 60000);
+    return `${dt.getUTCFullYear()}${pad(dt.getUTCMonth() + 1)}${pad(dt.getUTCDate())}T${pad(dt.getUTCHours())}${pad(dt.getUTCMinutes())}00Z`;
+  };
+  return [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//Techeve//TGC//EN",
+    "METHOD:PUBLISH",
+    "BEGIN:VEVENT",
+    `UID:${b.id}@tgc.techeve.in`,
+    `DTSTAMP:${ymd}T000000Z`,
+    `DTSTART:${toUtc(b.startHour)}`,
+    `DTEND:${toUtc(b.startHour + b.hours)}`,
+    `SUMMARY:${b.serviceName} at TGC (${b.id})`,
+    `LOCATION:${locationText().replace(/,/g, "\\,")}`,
+    `DESCRIPTION:${b.planLabel} · ${b.persons} guest(s) · ${receiptUrl(b)}`,
+    "END:VEVENT",
+    "END:VCALENDAR",
+  ].join("\r\n");
+}

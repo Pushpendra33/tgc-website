@@ -1,0 +1,75 @@
+import "server-only";
+import { repo, type Booking } from "./db";
+import { RESOURCE_CAPACITY, VENUE_CLOSE, VENUE_OPEN, type Claim, type Plan } from "./services";
+import { istNow, weekdayOf } from "./time";
+
+export interface SlotInfo {
+  hour: number;
+  available: boolean;
+  /** Seats/heads still free across the whole slot (for shared claims). */
+  remaining: number;
+}
+
+export function planWindow(plan: Plan) {
+  return { open: plan.open ?? VENUE_OPEN, close: plan.close ?? VENUE_CLOSE };
+}
+
+export function planAllowsDate(plan: Plan, date: string): boolean {
+  if (!plan.days) return true;
+  return plan.days.includes(weekdayOf(date));
+}
+
+const covers = (b: Pick<Booking, "startHour" | "hours">, h: number) => b.startHour != null && b.startHour <= h && h < b.startHour + b.hours;
+
+/**
+ * Can `claims` for `persons` people fit over [start, start+hours) given the
+ * existing bookings? Returns the seats left (Infinity if only exclusive claims) or -1 if blocked.
+ * Rules, per part of the room:
+ *  - an exclusive claim needs nobody else on that part
+ *  - a shared claim is blocked by any exclusive claim, otherwise heads must fit capacity
+ */
+export function fit(claims: Claim[], persons: number, start: number, hours: number, others: Pick<Booking, "claims" | "persons" | "startHour" | "hours">[]): number {
+  let remaining = Infinity;
+  for (let h = start; h < start + hours; h++) {
+    const here = others.filter((o) => covers(o, h));
+    for (const c of claims) {
+      const onPart = here.filter((o) => o.claims.some((oc) => oc.resource === c.resource));
+      if (c.mode === "exclusive") {
+        if (onPart.length) return -1;
+        continue;
+      }
+      if (onPart.some((o) => o.claims.some((oc) => oc.resource === c.resource && oc.mode === "exclusive"))) return -1;
+      const heads = onPart.reduce((n, o) => n + o.persons, 0);
+      const left = RESOURCE_CAPACITY[c.resource] - heads;
+      if (left < persons) return -1;
+      remaining = Math.min(remaining, left);
+    }
+  }
+  return remaining;
+}
+
+/** Availability for every possible start hour of a plan on a date. */
+export async function getSlots(plan: Plan, date: string, hours: number, persons: number): Promise<SlotInfo[]> {
+  if (plan.mode !== "slot" || !planAllowsDate(plan, date)) return [];
+  const { open, close } = planWindow(plan);
+  const now = istNow();
+  const bookings = await repo().activeOnDate(
+    plan.claims.map((c) => c.resource),
+    date,
+  );
+  const slots: SlotInfo[] = [];
+  for (let start = open; start + hours <= close; start++) {
+    const past = date < now.date || (date === now.date && start <= now.hour);
+    const left = fit(plan.claims, persons, start, hours, bookings);
+    slots.push({ hour: start, available: !past && left >= 0, remaining: left === Infinity ? 1 : Math.max(0, left) });
+  }
+  return slots;
+}
+
+export async function isSlotFree(plan: Plan, date: string, startHour: number, hours: number, persons: number) {
+  const slots = await getSlots(plan, date, hours, persons);
+  return slots.some((s) => s.hour === startHour && s.available);
+}
+
+/** Minutes a pending (unpaid) booking holds its slot while the customer pays. */
+export const HOLD_MINUTES = 15;
