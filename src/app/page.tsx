@@ -87,15 +87,17 @@ export default function Home() {
         />
         <div className="wrap relative grid gap-10 pb-14 pt-10 md:pt-14 lg:grid-cols-[1fr_1.25fr] lg:items-center lg:gap-12">
           <div className="relative z-10">
+            <p className="label mb-3 text-led">Techeve Gaming &amp; Coworking · TGC Jaipur</p>
             <h1 className="t-hero lg:!text-[clamp(3rem,4.6vw,4.6rem)]">
               Work, play and create under one roof.
             </h1>
             <p className="t-lead measure mt-6 text-ink-muted">
-              TGC is Jaipur&apos;s first gaming + coworking space: one 400 sq ft
-              room that changes shape through the day. Desks fold down from the
-              walls, the table tennis table becomes a conference table, and the
-              projector screen rolls down over the podcast wall. Desks from ₹199
-              an hour, chai from the kitchen.
+              Techeve Gaming &amp; Coworking (TGC) is Jaipur&apos;s first gaming
+              + coworking space: one 400 sq ft room that changes shape through
+              the day. Desks fold down from the walls, the table tennis table
+              becomes a conference table, and the projector screen rolls down
+              over the podcast wall. Desks from ₹199 an hour, chai from the
+              kitchen.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/book" className="btn btn-led">

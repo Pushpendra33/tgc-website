@@ -29,6 +29,7 @@ export default function Page() {
           <address className="panel grid gap-4 p-6 not-italic">
             <div>
               <h2 className="label text-ink-muted">Address</h2>
+              <p className="mt-1 font-display text-lg font-semibold text-ink">{site.name} ({site.shortName})</p>
               <p className="text-lg">
                 {fullAddress() ||
                   `${site.address.city}, ${site.address.region}`}

@@ -18,8 +18,8 @@ export function Footer() {
             sizes="224px"
           />
           <p className="mt-4 max-w-xs text-ink-muted">
-            Jaipur&apos;s first gaming + coworking space. Work, play and create
-            under one roof - a Techeve space.
+            Techeve Gaming &amp; Coworking (TGC) — Jaipur&apos;s first gaming +
+            coworking space. Work, play and create under one roof.
           </p>
           <div className="mt-6 flex flex-wrap gap-2">
             <a
