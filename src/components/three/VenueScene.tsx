@@ -674,7 +674,7 @@ export default function VenueScene({ mode, focus }: { mode: ModeId; focus: boole
       onPointerLeave={() => (drag.current = null)}
     >
       <Canvas
-        shadows
+        shadows="percentage"
         dpr={[1, 1.75]}
         frameloop={visible ? "always" : "never"}
         camera={{ position: OVERVIEW.pos, fov: 38, near: 0.1, far: 60 }}

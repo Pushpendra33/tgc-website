@@ -180,7 +180,7 @@ export default function RallyGame() {
 
   return (
     <div className="relative h-full w-full touch-none select-none">
-      <Canvas shadows dpr={[1, 1.75]} camera={{ position: [0, 2.3, 2.6], fov: 45 }} aria-label="Table tennis mini game. Move your pointer or finger left and right to play.">
+      <Canvas shadows="percentage" dpr={[1, 1.75]} camera={{ position: [0, 2.3, 2.6], fov: 45 }} aria-label="Table tennis mini game. Move your pointer or finger left and right to play.">
         <color attach="background" args={["#1c1d21"]} />
         <ambientLight intensity={0.6} />
         <directionalLight position={[2, 5, 3]} intensity={1.6} castShadow shadow-mapSize={[1024, 1024]} />
