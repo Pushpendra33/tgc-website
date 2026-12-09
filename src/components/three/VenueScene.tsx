@@ -1,6 +1,6 @@
 "use client";
 
-import { Html, RoundedBox } from "@react-three/drei";
+import { RoundedBox } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
@@ -111,17 +111,55 @@ function Plant({ position }: { position: [number, number, number] }) {
   );
 }
 
-function Label({ position, children }: { position: [number, number, number]; children: React.ReactNode }) {
-  return (
-    <Html position={position} center zIndexRange={[10, 0]} style={{ pointerEvents: "none" }}>
-      <span className="whitespace-nowrap rounded-md bg-graphite/85 px-2 py-0.5 text-[11px] font-medium text-ink shadow">{children}</span>
-    </Html>
-  );
+const labelVec = new THREE.Vector3();
+
+function ProjectedLabelAnchor({
+  position,
+  elRef,
+}: {
+  position: [number, number, number];
+  elRef: React.RefObject<HTMLSpanElement | null>;
+}) {
+  const groupRef = useRef<THREE.Group>(null);
+  const prev = useRef({ x: NaN, y: NaN, visible: false });
+  const { camera, size } = useThree();
+
+  useFrame(() => {
+    const g = groupRef.current;
+    const el = elRef.current;
+    if (!g || !el) return;
+    g.updateWorldMatrix(true, false);
+    labelVec.setFromMatrixPosition(g.matrixWorld);
+    labelVec.project(camera);
+    const inFront = labelVec.z >= -1 && labelVec.z <= 1;
+    if (!inFront) {
+      if (prev.current.visible) {
+        prev.current.visible = false;
+        el.style.opacity = "0";
+      }
+      return;
+    }
+    const x = Math.round((labelVec.x * 0.5 + 0.5) * size.width * 10) / 10;
+    const y = Math.round((-labelVec.y * 0.5 + 0.5) * size.height * 10) / 10;
+    if (!prev.current.visible || Math.abs(prev.current.x - x) > 0.2 || Math.abs(prev.current.y - y) > 0.2) {
+      prev.current = { x, y, visible: true };
+      el.style.opacity = "1";
+      el.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
+    }
+  });
+
+  return <group ref={groupRef} position={position} />;
 }
 
 /* ── Room shell ───────────────────────────────────────────────────── */
 
-function Shell() {
+function Shell({
+  kitchenLabelRef,
+  stairsLabelRef,
+}: {
+  kitchenLabelRef: React.RefObject<HTMLSpanElement | null>;
+  stairsLabelRef: React.RefObject<HTMLSpanElement | null>;
+}) {
   const tilesEW = useMemo(() => tileTexture([6, 3]), []);
   const tilesS = useMemo(() => tileTexture([7, 3]), []);
   const floor = useMemo(() => floorTexture([7, 6]), []);
@@ -195,7 +233,7 @@ function Shell() {
           <meshStandardMaterial color={C.door} metalness={0.35} roughness={0.35} />
         </mesh>
       ))}
-      <Label position={[Wx + 0.2, 2.35, 1.05]}>🍳 Kitchen & washroom</Label>
+      <ProjectedLabelAnchor position={[Wx + 0.2, 2.35, 1.05]} elRef={kitchenLabelRef} />
 
       {/* South: tiled wall + stairs coming down from street level */}
       <mesh position={[0, H / 2, S]} rotation={[0, Math.PI, 0]} receiveShadow>
@@ -203,7 +241,7 @@ function Shell() {
         <meshStandardMaterial map={tilesS} roughness={0.25} />
       </mesh>
       <Stairs />
-      <Label position={[2.6, 3.2, 2.5]}>🪜 Stairs from street level</Label>
+      <ProjectedLabelAnchor position={[2.6, 3.2, 2.5]} elRef={stairsLabelRef} />
 
       {/* Projector hung from the centre of the ceiling, facing north */}
       <mesh position={[0.3, 2.88, 0.4]}>
@@ -604,6 +642,8 @@ export default function VenueScene({ mode, focus }: { mode: ModeId; focus: boole
   const [visible, setVisible] = useState(true);
   const reduced = useReducedMotion();
   const wrap = useRef<HTMLDivElement>(null);
+  const kitchenLabelRef = useRef<HTMLSpanElement>(null);
+  const stairsLabelRef = useRef<HTMLSpanElement>(null);
   const rotation = useRef({ target: 0, current: 0 });
   const drag = useRef<{ x: number; start: number } | null>(null);
 
@@ -649,7 +689,7 @@ export default function VenueScene({ mode, focus }: { mode: ModeId; focus: boole
         <Lights mode={mode} />
         <Rig mode={mode} focus={focus} rotation={rotation} />
         <Turntable rotation={rotation}>
-          <Shell />
+          <Shell kitchenLabelRef={kitchenLabelRef} stairsLabelRef={stairsLabelRef} />
           {[-1.6, -0.4, 0.8].map((z, i) => (
             <FoldDesk key={z} wallX={E} z={z} side={-1} open={work} seed={i * 17 + 3} />
           ))}
@@ -660,6 +700,22 @@ export default function VenueScene({ mode, focus }: { mode: ModeId; focus: boole
           <PodcastSet mode={mode} />
         </Turntable>
       </Canvas>
+      <div className="pointer-events-none absolute inset-0 z-10 overflow-hidden" aria-hidden>
+        <span
+          ref={kitchenLabelRef}
+          style={{ opacity: 0 }}
+          className="absolute left-0 top-0 whitespace-nowrap rounded-md bg-graphite/85 px-2 py-0.5 text-[11px] font-medium text-ink shadow"
+        >
+          🍳 Kitchen &amp; washroom
+        </span>
+        <span
+          ref={stairsLabelRef}
+          style={{ opacity: 0 }}
+          className="absolute left-0 top-0 whitespace-nowrap rounded-md bg-graphite/85 px-2 py-0.5 text-[11px] font-medium text-ink shadow"
+        >
+          🪜 Stairs from street level
+        </span>
+      </div>
     </div>
   );
 }
