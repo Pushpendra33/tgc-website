@@ -46,8 +46,8 @@ export default function Page() {
             table takes its mat and becomes one long shared desk.
           </p>
           <p>
-            Monthly members get a 5-day working week from 9 am to 6 or 7 pm, with up to 7–8 hours a day. Need a weekend? Existing coworkers can
-            book a Saturday or Sunday for ₹499 when slots are free.
+            Monthly members get a 5-day working week with up to 7–8 hours a day (venue open 6 am – 11 pm; night bookings also available as per
+            requirement). Need a weekend? Existing coworkers can book a Saturday or Sunday for ₹499 when slots are free.
           </p>
           <p>
             Because TGC is run by Techeve, the people around you are developers, designers, founders and students from Jaipur’s tech community.

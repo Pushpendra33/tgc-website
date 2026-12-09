@@ -107,8 +107,8 @@ export default function Home() {
             </div>
             <ul className="mt-8 grid gap-1.5 text-[0.95rem] text-ink-muted">
               <li>
-                Open Monday to Friday, 9 am to 7 pm. Weekends by slot. Down the
-                stairs, in the basement.
+                Open 6 am to 11 pm — night bookings also available as per
+                requirement. Down the stairs, in the basement.
               </li>
               <li>
                 A{" "}

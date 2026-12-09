@@ -36,7 +36,7 @@ export default function Page() {
           })}
         </div>
       </section>
-      <CtaBand title="Still curious?" body="Message us on WhatsApp or drop by between 9 and 7 on weekdays." secondary={{ href: "/contact", label: "Contact us" }} />
+      <CtaBand title="Still curious?" body="Message us on WhatsApp or drop by between 6 am and 11 pm. Night bookings are also available as per requirement." secondary={{ href: "/contact", label: "Contact us" }} />
     </>
   );
 }

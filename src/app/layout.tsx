@@ -6,6 +6,7 @@ import "@fontsource-variable/instrument-sans";
 import "./globals.css";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
+import { ScrollToTop } from "@/components/ui/ScrollToTop";
 import { WhatsAppButton } from "@/components/ui/WhatsAppButton";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { baseKeywords } from "@/lib/seo";
@@ -60,6 +61,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Header />
         <main id="main">{children}</main>
         <Footer />
+        <ScrollToTop />
         <WhatsAppButton />
       </body>
     </html>

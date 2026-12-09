@@ -18,9 +18,13 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
       <Breadcrumbs items={[{ name: "Book", path: "/book" }]} />
       <h1 className="t-h2 mt-5 md:!text-5xl">Book a slot</h1>
       <p className="mt-3 text-ink-muted">
-        Pick a space, choose a time and pay online. Planning a party?{" "}
+        Pick a space, choose a time (6 am – 11 pm) and pay online. Need a night booking or planning a party?{" "}
+        <Link href="/contact" className="link text-ink">
+          Contact us
+        </Link>{" "}
+        or{" "}
         <Link href="/party-venue-jaipur#enquire" className="link text-ink">
-          Send an enquiry instead
+          send an enquiry
         </Link>
         .
       </p>

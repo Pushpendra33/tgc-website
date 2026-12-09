@@ -30,8 +30,8 @@ export const site = {
   mapsEmbedUrl: "", // Google Maps → Share → Embed a map → paste the src="" URL here
 
   hours: {
-    weekdays: { open: "09:00", close: "19:00" },
-    note: "Mon–Fri, 9 am – 7 pm. Weekends by slot availability.",
+    weekdays: { open: "06:00", close: "23:00" },
+    note: "6 am – 11 pm daily. Night bookings also available as per requirement.",
   },
 
   // ── Techeve ecosystem links ────────────────────────────────────────

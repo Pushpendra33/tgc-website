@@ -64,8 +64,8 @@ export interface Service {
   plans: Plan[];
 }
 
-export const VENUE_OPEN = 9;
-export const VENUE_CLOSE = 19;
+export const VENUE_OPEN = 6;
+export const VENUE_CLOSE = 23;
 const WEEKDAYS = [1, 2, 3, 4, 5];
 const WEEKEND = [0, 6];
 
@@ -113,7 +113,7 @@ export const services: Service[] = [
         claims: [DESKS],
         minPersons: 1,
         maxPersons: 10,
-        includes: ["5-day working week", "9 am – 6/7 pm, up to 7–8 hrs a day", "Wi-Fi, AC, water", "Common gaming area access", "Projector for meetings"],
+        includes: ["5-day working week", "Up to 7–8 hrs a day (6 am – 11 pm)", "Wi-Fi, AC, water", "Common gaming area access", "Projector for meetings"],
       },
       {
         id: "cowork-monthly-chai",
@@ -272,8 +272,8 @@ export const services: Service[] = [
         fixedHours: 3,
         minPersons: 2,
         maxPersons: 20,
-        open: 10,
-        close: 22,
+        open: 6,
+        close: 23,
         groupPrice: { minPersons: 10, price: 99 },
         includes: ["Any movie from your streaming platform", "Projector + sound", "The whole room for your group, AC", "Up to 3 hours"],
         note: "₹99 per person for groups of 10 or more, ₹199 per person below 10.",
