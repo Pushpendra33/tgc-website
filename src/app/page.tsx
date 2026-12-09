@@ -30,16 +30,42 @@ export const metadata: Metadata = {
       "podcast studio Jaipur",
     ],
   }),
-  title: { absolute: "Techeve Gaming & Coworking (TGC Jaipur) — Work, Play & Create" },
+  title: {
+    absolute: "Techeve Gaming & Coworking (TGC Jaipur) — Work, Play & Create",
+  },
 };
 
 const day = [
-  { time: "9:00", what: "Desks down", detail: "Fold-down desks come off the walls, Wi-Fi's already on." },
-  { time: "11:30", what: "Chai round", detail: "Kitchen sends out chai and coffee." },
-  { time: "1:30", what: "Lunch-break rally", detail: "The centre table is a TT table again." },
-  { time: "4:00", what: "Podcast take", detail: "Screen up, ring light on, slat wall as backdrop." },
-  { time: "6:00", what: "Workshop", detail: "Mat on the table, screen down, chairs in." },
-  { time: "7:30", what: "Movie night", detail: "Lights down for a booked group." },
+  {
+    time: "9:00",
+    what: "Desks down",
+    detail: "Fold-down desks come off the walls, Wi-Fi's already on.",
+  },
+  {
+    time: "11:30",
+    what: "Chai round",
+    detail: "Kitchen sends out chai and coffee.",
+  },
+  {
+    time: "1:30",
+    what: "Lunch-break rally",
+    detail: "The centre table is a TT table again.",
+  },
+  {
+    time: "4:00",
+    what: "Podcast take",
+    detail: "Screen up, ring light on, slat wall as backdrop.",
+  },
+  {
+    time: "6:00",
+    what: "Workshop",
+    detail: "Mat on the table, screen down, chairs in.",
+  },
+  {
+    time: "7:30",
+    what: "Movie night",
+    detail: "Lights down for a booked group.",
+  },
 ];
 
 const stickers = [
@@ -55,14 +81,21 @@ export default function Home() {
     <>
       {/* ── Hero: the room itself ─────────────────────────────── */}
       <section className="relative overflow-hidden">
-        <div className="led-glow pointer-events-none absolute inset-x-0 top-0 h-96" aria-hidden />
+        <div
+          className="led-glow pointer-events-none absolute inset-x-0 top-0 h-96"
+          aria-hidden
+        />
         <div className="wrap relative grid gap-10 pb-14 pt-10 md:pt-14 lg:grid-cols-[1fr_1.25fr] lg:items-center lg:gap-12">
           <div className="relative z-10">
-            <h1 className="t-hero lg:!text-[clamp(3rem,4.6vw,4.6rem)]">Work, play and create under one roof.</h1>
+            <h1 className="t-hero lg:!text-[clamp(3rem,4.6vw,4.6rem)]">
+              Work, play and create under one roof.
+            </h1>
             <p className="t-lead measure mt-6 text-ink-muted">
-              TGC is Jaipur&apos;s first gaming + coworking space: one 400 sq ft room that changes shape through the day. Desks fold down from the
-              walls, the table tennis table becomes a conference table, and the projector screen rolls down over the podcast wall. Desks from ₹199 an
-              hour, chai from the kitchen.
+              TGC is Jaipur&apos;s first gaming + coworking space: one 400 sq ft
+              room that changes shape through the day. Desks fold down from the
+              walls, the table tennis table becomes a conference table, and the
+              projector screen rolls down over the podcast wall. Desks from ₹199
+              an hour, chai from the kitchen.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/book" className="btn btn-led">
@@ -73,10 +106,18 @@ export default function Home() {
               </Link>
             </div>
             <ul className="mt-8 grid gap-1.5 text-[0.95rem] text-ink-muted">
-              <li>Open Monday to Friday, 9 am to 7 pm. Weekends by slot. Down the stairs, in the basement.</li>
+              <li>
+                Open Monday to Friday, 9 am to 7 pm. Weekends by slot. Down the
+                stairs, in the basement.
+              </li>
               <li>
                 A{" "}
-                <a href={site.links.techeve} className="link text-ink" target="_blank" rel="noopener">
+                <a
+                  href={site.links.techeve}
+                  className="link text-ink"
+                  target="_blank"
+                  rel="noopener"
+                >
                   Techeve
                 </a>{" "}
                 space — home of the Jaipur tech community.
@@ -94,9 +135,11 @@ export default function Home() {
           <div>
             <h2 className="t-h2">Everything in one room</h2>
             <p className="measure mt-4 text-ink-dark-muted">
-              Kitchen and washroom on the west wall. The podcast set and projector screen on the wood-slat north wall. Fold-down desks under the AC
-              on the east. Stairs down from the street on the south, and the table tennis table in the middle. Book any setup by the hour — the
-              booking system won&apos;t let two setups clash.
+              Kitchen and washroom on the west wall. The podcast set and
+              projector screen on the wood-slat north wall. Fold-down desks
+              under the AC on the east. Stairs down from the street on the
+              south, and the table tennis table in the middle. Book any setup by
+              the hour — the booking system won&apos;t let two setups clash.
             </p>
             <Link href="/pricing" className="btn btn-ghost mt-6">
               Compare all prices
@@ -105,15 +148,28 @@ export default function Home() {
           <ul className="overflow-hidden rounded-[var(--radius-panel)] border border-grout bg-white">
             {spacesNav.map((s) => (
               <li key={s.href} className="border-b border-grout last:border-0">
-                <Link href={s.href} className="group flex items-center gap-4 px-5 py-4 transition-colors hover:bg-tile md:px-6 md:py-5">
-                  <span className="sticker !size-11 !text-2xl !shadow-[0_0_0_2px_#fff,0_3px_8px_rgb(0_0_0/0.15)]" aria-hidden>
+                <Link
+                  href={s.href}
+                  className="group flex items-center gap-4 px-5 py-4 transition-colors hover:bg-tile md:px-6 md:py-5"
+                >
+                  <span
+                    className="sticker !size-11 !text-2xl !shadow-[0_0_0_2px_#fff,0_3px_8px_rgb(0_0_0/0.15)]"
+                    aria-hidden
+                  >
                     {s.emoji}
                   </span>
                   <span className="flex-1">
-                    <span className="block font-display text-lg font-semibold">{s.label}</span>
-                    <span className="block text-sm text-ink-dark-muted">{s.hint}</span>
+                    <span className="block font-display text-lg font-semibold">
+                      {s.label}
+                    </span>
+                    <span className="block text-sm text-ink-dark-muted">
+                      {s.hint}
+                    </span>
                   </span>
-                  <ChevronRight className="size-5 text-ink-dark-muted transition-transform group-hover:translate-x-1" aria-hidden />
+                  <ChevronRight
+                    className="size-5 text-ink-dark-muted transition-transform group-hover:translate-x-1"
+                    aria-hidden
+                  />
                 </Link>
               </li>
             ))}
@@ -127,7 +183,11 @@ export default function Home() {
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <h2 className="t-h2">The actual room</h2>
-              <p className="measure mt-3 text-ink-muted">Wood-slat walls, warm LED coves, white tiles, and a blue TT table that hides under a black mat for meetings. No stock photos.</p>
+              <p className="measure mt-3 text-ink-muted">
+                Wood-slat walls, warm LED coves, white tiles, and a blue TT
+                table that hides under a black mat for meetings. No stock
+                photos.
+              </p>
             </div>
             <Link href="/gallery" className="btn btn-ghost">
               Open the gallery
@@ -144,12 +204,18 @@ export default function Home() {
         <div className="slats-soft absolute inset-0" aria-hidden />
         <div className="wrap relative">
           <h2 className="t-h2">A day at TGC</h2>
-          <p className="measure mt-3 text-ink-muted">Same 400 sq ft, six different jobs. Here&apos;s a normal Thursday.</p>
+          <p className="measure mt-3 text-ink-muted">
+            Same 400 sq ft, six different jobs. Here&apos;s a normal Thursday.
+          </p>
           <ol className="mt-12 grid gap-px overflow-hidden rounded-[var(--radius-panel)] border border-line bg-line sm:grid-cols-2 lg:grid-cols-6">
             {day.map((d) => (
               <li key={d.time} className="bg-graphite-deep p-5">
-                <p className="font-display text-3xl font-bold text-led">{d.time}</p>
-                <p className="mt-3 font-display text-lg font-semibold">{d.what}</p>
+                <p className="font-display text-3xl font-bold text-led">
+                  {d.time}
+                </p>
+                <p className="mt-3 font-display text-lg font-semibold">
+                  {d.what}
+                </p>
                 <p className="mt-1 text-sm text-ink-muted">{d.detail}</p>
               </li>
             ))}
@@ -163,14 +229,20 @@ export default function Home() {
           <div>
             <h2 className="t-h2">Learn, intern and get hired here</h2>
             <p className="measure mt-4 text-ink-muted">
-              TGC is where Techeve runs its academy classes, internships and weekly workshops. Paid and unpaid internships, offline in Jaipur and
-              online, across content, design and development.
+              TGC is where Techeve runs its academy classes, internships and
+              weekly workshops. Paid and unpaid internships, offline in Jaipur
+              and online, across content, design and development.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/internships-jaipur" className="btn btn-primary">
                 See internships
               </Link>
-              <a href={site.links.academy} target="_blank" rel="noopener" className="btn btn-ghost">
+              <a
+                href={site.links.academy}
+                target="_blank"
+                rel="noopener"
+                className="btn btn-ghost"
+              >
                 Visit Techeve Academy
               </a>
             </div>
@@ -193,18 +265,30 @@ export default function Home() {
       <section className="tiles py-20 md:py-24">
         <div className="wrap grid gap-10 md:grid-cols-[1.2fr_1fr] md:items-center">
           <div>
-            <h2 className="t-h2">Birthdays, kitty parties and small get-togethers</h2>
+            <h2 className="t-h2">
+              Birthdays, kitty parties and small get-togethers
+            </h2>
             <p className="measure mt-4 text-ink-dark-muted">
-              Book the floor for your group. Games, the projector for a slideshow or a movie, and food from our kitchen the way you like it. Tell
-              us the date and headcount and we&apos;ll send a quote.
+              Book the floor for your group. Games, the projector for a
+              slideshow or a movie, and food from our kitchen the way you like
+              it. Tell us the date and headcount and we&apos;ll send a quote.
             </p>
             <Link href="/party-venue-jaipur" className="btn btn-primary mt-7">
               Plan a party
             </Link>
           </div>
-          <div className="grid w-fit grid-cols-4 gap-4 justify-self-center md:justify-self-end" aria-hidden>
+          <div
+            className="grid w-fit grid-cols-4 gap-4 justify-self-center md:justify-self-end"
+            aria-hidden
+          >
             {["🎂", "🎈", "🫖", "🍕", "🎲", "🎉", "🍿", "🎶"].map((e, i) => (
-              <span key={e} className="sticker" style={{ transform: `rotate(${(i % 2 ? 1 : -1) * (6 + i)}deg)` }}>
+              <span
+                key={e}
+                className="sticker"
+                style={{
+                  transform: `rotate(${(i % 2 ? 1 : -1) * (6 + i)}deg)`,
+                }}
+              >
                 {e}
               </span>
             ))}
@@ -221,7 +305,18 @@ export default function Home() {
               All questions
             </Link>
           </div>
-          <FaqList items={faqs.filter((f) => ["What is TGC?", "How much does coworking cost in Jaipur at TGC?", "Which games can I play at TGC?", "Does TGC offer internships in Jaipur?", "Do you host birthday and kitty parties?", "How do I book a slot?"].includes(f.q))} />
+          <FaqList
+            items={faqs.filter((f) =>
+              [
+                "What is TGC?",
+                "How much does coworking cost in Jaipur at TGC?",
+                "Which games can I play at TGC?",
+                "Does TGC offer internships in Jaipur?",
+                "Do you host birthday and kitty parties?",
+                "How do I book a slot?",
+              ].includes(f.q),
+            )}
+          />
         </div>
       </section>
 

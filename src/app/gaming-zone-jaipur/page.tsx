@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { ServiceLayout } from "@/components/sections/ServiceLayout";
+import { VideoGallery } from "@/components/sections/VideoGallery";
 import { GameObjects3D, Rally3D } from "@/components/three/Lazy3D";
-import { gallery } from "@/lib/images";
+import { gallery, videos } from "@/lib/images";
 import { pageMetadata } from "@/lib/seo";
 
 const path = "/gaming-zone-jaipur";
@@ -68,6 +69,16 @@ export default function Page() {
       faqTopic="Gaming"
       cta={{ title: "Bring a friend, settle a score", body: "₹99 per person per hour. Book a slot and the table’s yours.", primary: { href: "/book?plan=gaming-hourly", label: "Book a game slot" }, secondary: { href: "/party-venue-jaipur", label: "Plan a group outing" } }}
     >
+      <section className="pb-16 md:pb-20">
+        <div className="wrap">
+          <h2 className="t-h2">Table tennis rallies at TGC</h2>
+          <p className="measure mt-3 text-ink-muted">Real rallies on the championship table from recent matches and the IOCL table tennis trials.</p>
+          <div className="mt-8">
+            <VideoGallery videos={videos.filter((v) => v.tag === "Gaming")} />
+          </div>
+        </div>
+      </section>
+
       <section className="pb-16 md:pb-20">
         <div className="wrap grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-center">
           <div>

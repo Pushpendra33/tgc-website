@@ -4,7 +4,16 @@ import { RoundedBox } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
-import { carromTexture, chessTexture, codeTexture, floorTexture, movieTexture, screenTexture, signTexture, tileTexture } from "./textures";
+import {
+  carromTexture,
+  chessTexture,
+  codeTexture,
+  floorTexture,
+  movieTexture,
+  screenTexture,
+  signTexture,
+  tileTexture,
+} from "./textures";
 import { modes, OVERVIEW, type ModeId } from "./venue-modes";
 
 /*
@@ -39,17 +48,27 @@ const C = {
 };
 
 /** Exponential smoothing that behaves the same at any frame rate. */
-const damp = (current: number, target: number, dt: number, speed = 6) => THREE.MathUtils.damp(current, target, speed, dt);
+const damp = (current: number, target: number, dt: number, speed = 6) =>
+  THREE.MathUtils.damp(current, target, speed, dt);
 
 function useReducedMotion() {
   const [r, setR] = useState(false);
-  useEffect(() => setR(window.matchMedia("(prefers-reduced-motion: reduce)").matches), []);
+  useEffect(
+    () => setR(window.matchMedia("(prefers-reduced-motion: reduce)").matches),
+    [],
+  );
   return r;
 }
 
 /* ── Building blocks ──────────────────────────────────────────────── */
 
-function Chair({ position, rotation = 0 }: { position?: [number, number, number]; rotation?: number }) {
+function Chair({
+  position,
+  rotation = 0,
+}: {
+  position?: [number, number, number];
+  rotation?: number;
+}) {
   return (
     <group position={position} rotation={[0, rotation, 0]}>
       <mesh position={[0, 0.48, 0]} castShadow>
@@ -62,7 +81,11 @@ function Chair({ position, rotation = 0 }: { position?: [number, number, number]
       </mesh>
       <mesh position={[0, 0.24, 0]}>
         <cylinderGeometry args={[0.03, 0.03, 0.46, 8]} />
-        <meshStandardMaterial color={C.chrome} metalness={0.6} roughness={0.3} />
+        <meshStandardMaterial
+          color={C.chrome}
+          metalness={0.6}
+          roughness={0.3}
+        />
       </mesh>
       <mesh position={[0, 0.03, 0]}>
         <cylinderGeometry args={[0.24, 0.24, 0.04, 16]} />
@@ -78,12 +101,20 @@ function Laptop({ seed }: { seed: number }) {
     <group>
       <mesh castShadow>
         <boxGeometry args={[0.36, 0.02, 0.26]} />
-        <meshStandardMaterial color="#b8bcc4" metalness={0.5} roughness={0.35} />
+        <meshStandardMaterial
+          color="#b8bcc4"
+          metalness={0.5}
+          roughness={0.35}
+        />
       </mesh>
       <group position={[0, 0.01, -0.13]} rotation={[-0.32, 0, 0]}>
         <mesh position={[0, 0.13, 0]}>
           <boxGeometry args={[0.36, 0.25, 0.015]} />
-          <meshStandardMaterial color="#9ea3ab" metalness={0.5} roughness={0.35} />
+          <meshStandardMaterial
+            color="#9ea3ab"
+            metalness={0.5}
+            roughness={0.35}
+          />
         </mesh>
         <mesh position={[0, 0.13, 0.009]}>
           <planeGeometry args={[0.32, 0.21]} />
@@ -102,9 +133,20 @@ function Plant({ position }: { position: [number, number, number] }) {
         <meshStandardMaterial color="#f2f2ef" />
       </mesh>
       {[0, 1, 2, 3, 4].map((i) => (
-        <mesh key={i} position={[Math.cos(i * 1.3) * 0.12, 0.65 + i * 0.12, Math.sin(i * 1.3) * 0.12]} castShadow>
+        <mesh
+          key={i}
+          position={[
+            Math.cos(i * 1.3) * 0.12,
+            0.65 + i * 0.12,
+            Math.sin(i * 1.3) * 0.12,
+          ]}
+          castShadow
+        >
           <sphereGeometry args={[0.2 - i * 0.02, 10, 10]} />
-          <meshStandardMaterial color={i % 2 ? "#3f7d3a" : "#2f6a33"} roughness={0.8} />
+          <meshStandardMaterial
+            color={i % 2 ? "#3f7d3a" : "#2f6a33"}
+            roughness={0.8}
+          />
         </mesh>
       ))}
     </group>
@@ -141,7 +183,11 @@ function ProjectedLabelAnchor({
     }
     const x = Math.round((labelVec.x * 0.5 + 0.5) * size.width * 10) / 10;
     const y = Math.round((-labelVec.y * 0.5 + 0.5) * size.height * 10) / 10;
-    if (!prev.current.visible || Math.abs(prev.current.x - x) > 0.2 || Math.abs(prev.current.y - y) > 0.2) {
+    if (
+      !prev.current.visible ||
+      Math.abs(prev.current.x - x) > 0.2 ||
+      Math.abs(prev.current.y - y) > 0.2
+    ) {
       prev.current = { x, y, visible: true };
       el.style.opacity = "1";
       el.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
@@ -176,7 +222,8 @@ function Shell({
       slats.current!.setColorAt(i, col.set(shades[i % shades.length]));
     }
     slats.current!.instanceMatrix.needsUpdate = true;
-    if (slats.current!.instanceColor) slats.current!.instanceColor.needsUpdate = true;
+    if (slats.current!.instanceColor)
+      slats.current!.instanceColor.needsUpdate = true;
   }, []);
 
   return (
@@ -191,7 +238,11 @@ function Shell({
         <planeGeometry args={[W, H]} />
         <meshStandardMaterial color="#2a1a0e" />
       </mesh>
-      <instancedMesh ref={slats} args={[undefined, undefined, count]} receiveShadow>
+      <instancedMesh
+        ref={slats}
+        args={[undefined, undefined, count]}
+        receiveShadow
+      >
         <boxGeometry args={[0.1, H, 0.07]} />
         <meshStandardMaterial roughness={0.75} />
       </instancedMesh>
@@ -204,7 +255,14 @@ function Shell({
         <meshBasicMaterial color={C.led} toneMapped={false} />
       </mesh>
       {[-2.4, 0, 2.4].map((x) => (
-        <pointLight key={x} position={[x, H - 0.35, N + 0.7]} color={C.led} intensity={4} distance={5} decay={1.6} />
+        <pointLight
+          key={x}
+          position={[x, H - 0.35, N + 0.7]}
+          color={C.led}
+          intensity={4}
+          distance={5}
+          decay={1.6}
+        />
       ))}
       <mesh position={[-2.2, 1.85, N + 0.1]}>
         <planeGeometry args={[1.1, 0.34]} />
@@ -214,26 +272,46 @@ function Shell({
       <Plant position={[3.05, 0, N + 0.4]} />
 
       {/* East: tiles + AC */}
-      <mesh position={[E, H / 2, 0]} rotation={[0, -Math.PI / 2, 0]} receiveShadow>
+      <mesh
+        position={[E, H / 2, 0]}
+        rotation={[0, -Math.PI / 2, 0]}
+        receiveShadow
+      >
         <planeGeometry args={[D, H]} />
         <meshStandardMaterial map={tilesEW} roughness={0.25} />
       </mesh>
-      <RoundedBox args={[0.25, 0.3, 1.0]} radius={0.04} position={[E - 0.14, 2.45, -0.4]} castShadow>
+      <RoundedBox
+        args={[0.25, 0.3, 1.0]}
+        radius={0.04}
+        position={[E - 0.14, 2.45, -0.4]}
+        castShadow
+      >
         <meshStandardMaterial color="#f6f6f4" />
       </RoundedBox>
 
       {/* West: tiles + kitchen and washroom sliding doors */}
-      <mesh position={[Wx, H / 2, 0]} rotation={[0, Math.PI / 2, 0]} receiveShadow>
+      <mesh
+        position={[Wx, H / 2, 0]}
+        rotation={[0, Math.PI / 2, 0]}
+        receiveShadow
+      >
         <planeGeometry args={[D, H]} />
         <meshStandardMaterial map={tilesEW} roughness={0.25} />
       </mesh>
       {[0.55, 1.55].map((z) => (
         <mesh key={z} position={[Wx + 0.03, 1.05, z]}>
           <boxGeometry args={[0.04, 2.1, 0.92]} />
-          <meshStandardMaterial color={C.door} metalness={0.35} roughness={0.35} />
+          <meshStandardMaterial
+            color={C.door}
+            metalness={0.35}
+            roughness={0.35}
+          />
         </mesh>
       ))}
-      <ProjectedLabelAnchor position={[Wx + 0.2, 2.35, 1.05]} elRef={kitchenLabelRef} />
+      <ProjectedLabelAnchor
+        position={[Wx + 0.2, 2.35, 1.05]}
+        elRef={kitchenLabelRef}
+      />
 
       {/* South: tiled wall + stairs coming down from street level */}
       <mesh position={[0, H / 2, S]} rotation={[0, Math.PI, 0]} receiveShadow>
@@ -268,14 +346,23 @@ function Stairs() {
   return (
     <group>
       {Array.from({ length: steps }, (_, i) => (
-        <mesh key={i} position={[x0 + run * (i + 0.5), (i + 1) * rise - 0.03, z]} castShadow receiveShadow>
+        <mesh
+          key={i}
+          position={[x0 + run * (i + 0.5), (i + 1) * rise - 0.03, z]}
+          castShadow
+          receiveShadow
+        >
           <boxGeometry args={[run + 0.02, 0.06, 0.95]} />
           <meshStandardMaterial color={C.granite} roughness={0.7} />
         </mesh>
       ))}
       {/* stringers */}
       {[-0.45, 0.45].map((dz) => (
-        <mesh key={dz} position={[x0 + (run * steps) / 2, (rise * steps) / 2 - 0.12, z + dz]} rotation={[0, 0, pitch]}>
+        <mesh
+          key={dz}
+          position={[x0 + (run * steps) / 2, (rise * steps) / 2 - 0.12, z + dz]}
+          rotation={[0, 0, pitch]}
+        >
           <boxGeometry args={[len, 0.1, 0.05]} />
           <meshStandardMaterial color="#8e5a2e" roughness={0.8} />
         </mesh>
@@ -287,13 +374,24 @@ function Stairs() {
         return (
           <mesh key={`p${i}`} position={[x, y + 0.45, z - 0.44]}>
             <cylinderGeometry args={[0.012, 0.012, 0.9, 6]} />
-            <meshStandardMaterial color={C.chrome} metalness={0.8} roughness={0.2} />
+            <meshStandardMaterial
+              color={C.chrome}
+              metalness={0.8}
+              roughness={0.2}
+            />
           </mesh>
         );
       })}
-      <mesh position={[x0 + (run * steps) / 2, (rise * steps) / 2 + 0.9, z - 0.44]} rotation={[0, 0, pitch]}>
+      <mesh
+        position={[x0 + (run * steps) / 2, (rise * steps) / 2 + 0.9, z - 0.44]}
+        rotation={[0, 0, pitch]}
+      >
         <boxGeometry args={[len, 0.025, 0.025]} />
-        <meshStandardMaterial color={C.chrome} metalness={0.8} roughness={0.2} />
+        <meshStandardMaterial
+          color={C.chrome}
+          metalness={0.8}
+          roughness={0.2}
+        />
       </mesh>
     </group>
   );
@@ -302,16 +400,43 @@ function Stairs() {
 /* ── Convertible pieces ───────────────────────────────────────────── */
 
 /** A wall-mounted desk that folds down for work and up against the wall otherwise. */
-function FoldDesk({ wallX, z, side, open, seed }: { wallX: number; z: number; side: 1 | -1; open: boolean; seed: number }) {
+function FoldDesk({
+  wallX,
+  z,
+  side,
+  open,
+  seed,
+}: {
+  wallX: number;
+  z: number;
+  side: 1 | -1;
+  open: boolean;
+  seed: number;
+}) {
   // side = -1 → desk sticks out toward −x (east wall); +1 → toward +x (west wall)
   const flap = useRef<THREE.Group>(null);
   const laptop = useRef<THREE.Group>(null);
   const chair = useRef<THREE.Group>(null);
   const folded = side === -1 ? -Math.PI / 2 : Math.PI / 2;
   useFrame((_, dt) => {
-    if (flap.current) flap.current.rotation.z = damp(flap.current.rotation.z, open ? 0 : folded, dt, 5);
-    if (laptop.current) laptop.current.scale.setScalar(damp(laptop.current.scale.x, open ? 1 : 0.001, dt, 8));
-    if (chair.current) chair.current.position.x = damp(chair.current.position.x, wallX + side * (open ? 0.85 : 0.45), dt, 5);
+    if (flap.current)
+      flap.current.rotation.z = damp(
+        flap.current.rotation.z,
+        open ? 0 : folded,
+        dt,
+        5,
+      );
+    if (laptop.current)
+      laptop.current.scale.setScalar(
+        damp(laptop.current.scale.x, open ? 1 : 0.001, dt, 8),
+      );
+    if (chair.current)
+      chair.current.position.x = damp(
+        chair.current.position.x,
+        wallX + side * (open ? 0.85 : 0.45),
+        dt,
+        5,
+      );
   });
   return (
     <group>
@@ -319,12 +444,20 @@ function FoldDesk({ wallX, z, side, open, seed }: { wallX: number; z: number; si
         <boxGeometry args={[0.04, 0.9, 1.02]} />
         <meshStandardMaterial color="#6c7179" />
       </mesh>
-      <group ref={flap} position={[wallX + side * 0.04, 0.76, z]} rotation={[0, 0, open ? 0 : folded]}>
+      <group
+        ref={flap}
+        position={[wallX + side * 0.04, 0.76, z]}
+        rotation={[0, 0, open ? 0 : folded]}
+      >
         <mesh position={[side * 0.28, 0, 0]} castShadow receiveShadow>
           <boxGeometry args={[0.56, 0.035, 1.0]} />
           <meshStandardMaterial color={C.flap} roughness={0.5} />
         </mesh>
-        <group ref={laptop} position={[side * 0.3, 0.03, 0]} rotation={[0, side === -1 ? -Math.PI / 2 : Math.PI / 2, 0]}>
+        <group
+          ref={laptop}
+          position={[side * 0.3, 0.03, 0]}
+          rotation={[0, side === -1 ? -Math.PI / 2 : Math.PI / 2, 0]}
+        >
           <Laptop seed={seed} />
         </group>
       </group>
@@ -352,15 +485,25 @@ function CentreTable({ mode, reduced }: { mode: ModeId; reduced: boolean }) {
       mat.current.visible = m.opacity > 0.02;
       mat.current.position.y = 0.8 + (1 - m.opacity) * 0.35;
     }
-    if (net.current) net.current.scale.y = damp(net.current.scale.y, covered ? 0.001 : 1, dt, 6);
-    if (play.current) play.current.scale.setScalar(damp(play.current.scale.x, mode === "play" ? 1 : 0.001, dt, 7));
+    if (net.current)
+      net.current.scale.y = damp(
+        net.current.scale.y,
+        covered ? 0.001 : 1,
+        dt,
+        6,
+      );
+    if (play.current)
+      play.current.scale.setScalar(
+        damp(play.current.scale.x, mode === "play" ? 1 : 0.001, dt, 7),
+      );
     if (ball.current && mode === "play" && !reduced) {
       const t = clock.getElapsedTime() * 0.9;
       const phase = t % 2;
       const u = phase < 1 ? phase : 2 - phase;
       ball.current.position.x = -L / 2 + 0.15 + u * (L - 0.3);
       ball.current.position.z = Math.sin(t * 1.3) * 0.35;
-      ball.current.position.y = 0.8 + Math.abs(Math.sin(((u * 2) % 1) * Math.PI)) * 0.42;
+      ball.current.position.y =
+        0.8 + Math.abs(Math.sin(((u * 2) % 1) * Math.PI)) * 0.42;
     }
   });
   return (
@@ -399,13 +542,22 @@ function CentreTable({ mode, reduced }: { mode: ModeId; reduced: boolean }) {
       {/* the black conference mat that turns it into a meeting table */}
       <mesh ref={mat} position={[0, 0.8, 0]} castShadow receiveShadow>
         <boxGeometry args={[L + 0.16, 0.035, Wt + 0.16]} />
-        <meshStandardMaterial color="#141518" roughness={0.95} transparent opacity={0} />
+        <meshStandardMaterial
+          color="#141518"
+          roughness={0.95}
+          transparent
+          opacity={0}
+        />
       </mesh>
 
       {/* game time: paddles, ball, carrom + chess on the side */}
       <group ref={play} scale={0.001}>
         {[-1, 1].map((s) => (
-          <group key={s} position={[s * 1.62, 1.0, s * 0.2]} rotation={[0, 0, s * 0.5]}>
+          <group
+            key={s}
+            position={[s * 1.62, 1.0, s * 0.2]}
+            rotation={[0, 0, s * 0.5]}
+          >
             <mesh rotation={[0, 0, Math.PI / 2]} castShadow>
               <cylinderGeometry args={[0.13, 0.13, 0.02, 24]} />
               <meshStandardMaterial color={C.carrom} roughness={0.7} />
@@ -418,7 +570,11 @@ function CentreTable({ mode, reduced }: { mode: ModeId; reduced: boolean }) {
         ))}
         <mesh ref={ball} position={[0, 1, 0]} castShadow>
           <sphereGeometry args={[0.045, 16, 16]} />
-          <meshStandardMaterial color="#ffffff" emissive="#ffffff" emissiveIntensity={0.3} />
+          <meshStandardMaterial
+            color="#ffffff"
+            emissive="#ffffff"
+            emissiveIntensity={0.3}
+          />
         </mesh>
         <mesh position={[-2.4, 0.5, 1.5]} rotation={[-Math.PI / 2, 0, 0.3]}>
           <planeGeometry args={[0.74, 0.74]} />
@@ -492,7 +648,10 @@ function ScreenAndBeam({ mode }: { mode: ModeId }) {
   const SH = 1.6;
   const top = H - 0.2;
   const sx = 0.3;
-  const target = useMemo(() => new THREE.Vector3(sx, top - SH / 2, N + 0.15), [top]);
+  const target = useMemo(
+    () => new THREE.Vector3(sx, top - SH / 2, N + 0.15),
+    [top],
+  );
   const origin = useMemo(() => new THREE.Vector3(0.3, 2.72, 0.2), []);
   const beamLen = origin.distanceTo(target);
   const beamGroup = useRef<THREE.Group>(null);
@@ -502,14 +661,21 @@ function ScreenAndBeam({ mode }: { mode: ModeId }) {
       const s = damp(screen.current.scale.y, down ? 1 : 0.02, dt, 4);
       screen.current.scale.y = s;
       screen.current.position.y = top - (SH * s) / 2;
-      (screen.current.material as THREE.MeshBasicMaterial).map = mode === "movie" ? movie : slide;
+      (screen.current.material as THREE.MeshBasicMaterial).map =
+        mode === "movie" ? movie : slide;
     }
     if (beam.current) {
       const m = beam.current.material as THREE.MeshBasicMaterial;
       m.opacity = damp(m.opacity, down ? 0.09 : 0, dt, 4);
       beam.current.visible = m.opacity > 0.005;
     }
-    if (spill.current) spill.current.intensity = damp(spill.current.intensity, down ? 3 : 0, dt, 4);
+    if (spill.current)
+      spill.current.intensity = damp(
+        spill.current.intensity,
+        down ? 3 : 0,
+        dt,
+        4,
+      );
   });
   return (
     <group>
@@ -522,12 +688,29 @@ function ScreenAndBeam({ mode }: { mode: ModeId }) {
         <meshBasicMaterial map={slide} toneMapped={false} />
       </mesh>
       <group ref={beamGroup} position={origin}>
-        <mesh ref={beam} position={[0, 0, beamLen / 2]} rotation={[-Math.PI / 2, Math.PI / 4, 0]}>
+        <mesh
+          ref={beam}
+          position={[0, 0, beamLen / 2]}
+          rotation={[-Math.PI / 2, Math.PI / 4, 0]}
+        >
           <coneGeometry args={[1.5, beamLen, 4, 1, true]} />
-          <meshBasicMaterial color="#fff6e6" transparent opacity={0} blending={THREE.AdditiveBlending} depthWrite={false} side={THREE.DoubleSide} />
+          <meshBasicMaterial
+            color="#fff6e6"
+            transparent
+            opacity={0}
+            blending={THREE.AdditiveBlending}
+            depthWrite={false}
+            side={THREE.DoubleSide}
+          />
         </mesh>
       </group>
-      <pointLight ref={spill} position={[sx, 1.6, N + 1.2]} color="#cfe2ff" intensity={0} distance={5} />
+      <pointLight
+        ref={spill}
+        position={[sx, 1.6, N + 1.2]}
+        color="#cfe2ff"
+        intensity={0}
+        distance={5}
+      />
     </group>
   );
 }
@@ -537,8 +720,12 @@ function PodcastSet({ mode }: { mode: ModeId }) {
   const ring = useRef<THREE.PointLight>(null);
   const on = mode === "record";
   useFrame((_, dt) => {
-    if (props.current) props.current.scale.setScalar(damp(props.current.scale.x, on ? 1 : 0.001, dt, 7));
-    if (ring.current) ring.current.intensity = damp(ring.current.intensity, on ? 4 : 0, dt, 5);
+    if (props.current)
+      props.current.scale.setScalar(
+        damp(props.current.scale.x, on ? 1 : 0.001, dt, 7),
+      );
+    if (ring.current)
+      ring.current.intensity = damp(ring.current.intensity, on ? 4 : 0, dt, 5);
   });
   return (
     <group ref={props} position={[-1.7, 0, N + 0.95]} scale={0.001}>
@@ -552,7 +739,11 @@ function PodcastSet({ mode }: { mode: ModeId }) {
           </mesh>
           <mesh position={[0, 1.13, -0.05]} rotation={[0.5, 0, 0]} castShadow>
             <capsuleGeometry args={[0.04, 0.1, 6, 12]} />
-            <meshStandardMaterial color="#3a3c42" metalness={0.6} roughness={0.3} />
+            <meshStandardMaterial
+              color="#3a3c42"
+              metalness={0.6}
+              roughness={0.3}
+            />
           </mesh>
         </group>
       ))}
@@ -565,7 +756,13 @@ function PodcastSet({ mode }: { mode: ModeId }) {
           <torusGeometry args={[0.24, 0.035, 12, 40]} />
           <meshBasicMaterial color="#fff3df" toneMapped={false} />
         </mesh>
-        <pointLight ref={ring} position={[0, 1.6, -0.3]} intensity={0} distance={3.5} color="#fff3df" />
+        <pointLight
+          ref={ring}
+          position={[0, 1.6, -0.3]}
+          intensity={0}
+          distance={3.5}
+          color="#fff3df"
+        />
       </group>
     </group>
   );
@@ -577,9 +774,27 @@ function Lights({ mode }: { mode: ModeId }) {
   const hemi = useRef<THREE.HemisphereLight>(null);
   const dark = mode === "movie";
   useFrame((_, dt) => {
-    if (amb.current) amb.current.intensity = damp(amb.current.intensity, dark ? 0.08 : 0.4, dt, 3);
-    if (sun.current) sun.current.intensity = damp(sun.current.intensity, dark ? 0.12 : 1.3, dt, 3);
-    if (hemi.current) hemi.current.intensity = damp(hemi.current.intensity, dark ? 0.05 : 0.35, dt, 3);
+    if (amb.current)
+      amb.current.intensity = damp(
+        amb.current.intensity,
+        dark ? 0.08 : 0.4,
+        dt,
+        3,
+      );
+    if (sun.current)
+      sun.current.intensity = damp(
+        sun.current.intensity,
+        dark ? 0.12 : 1.3,
+        dt,
+        3,
+      );
+    if (hemi.current)
+      hemi.current.intensity = damp(
+        hemi.current.intensity,
+        dark ? 0.05 : 0.35,
+        dt,
+        3,
+      );
   });
   return (
     <>
@@ -603,7 +818,15 @@ function Lights({ mode }: { mode: ModeId }) {
 
 /* ── Camera + interaction ─────────────────────────────────────────── */
 
-function Rig({ mode, focus, rotation }: { mode: ModeId; focus: boolean; rotation: React.RefObject<{ target: number; current: number }> }) {
+function Rig({
+  mode,
+  focus,
+  rotation,
+}: {
+  mode: ModeId;
+  focus: boolean;
+  rotation: React.RefObject<{ target: number; current: number }>;
+}) {
   const { camera, size } = useThree();
   const look = useRef(new THREE.Vector3(...OVERVIEW.look));
   const pos = useMemo(() => new THREE.Vector3(), []);
@@ -617,7 +840,11 @@ function Rig({ mode, focus, rotation }: { mode: ModeId; focus: boolean; rotation
     } else {
       // Pull back on tall/narrow screens so the whole floor fits.
       const far = aspect < 1.05 ? Math.min(1.9, 1.15 / aspect) : 1;
-      pos.set(OVERVIEW.pos[0] * far, OVERVIEW.pos[1] * far, OVERVIEW.pos[2] * far);
+      pos.set(
+        OVERVIEW.pos[0] * far,
+        OVERVIEW.pos[1] * far,
+        OVERVIEW.pos[2] * far,
+      );
       tgt.set(...OVERVIEW.look);
     }
     const k = 1 - Math.exp(-dt * 3);
@@ -630,7 +857,13 @@ function Rig({ mode, focus, rotation }: { mode: ModeId; focus: boolean; rotation
   return null;
 }
 
-function Turntable({ children, rotation }: { children: React.ReactNode; rotation: React.RefObject<{ target: number; current: number }> }) {
+function Turntable({
+  children,
+  rotation,
+}: {
+  children: React.ReactNode;
+  rotation: React.RefObject<{ target: number; current: number }>;
+}) {
   const g = useRef<THREE.Group>(null);
   useFrame(() => {
     if (g.current) g.current.rotation.y = rotation.current!.current;
@@ -638,7 +871,13 @@ function Turntable({ children, rotation }: { children: React.ReactNode; rotation
   return <group ref={g}>{children}</group>;
 }
 
-export default function VenueScene({ mode, focus }: { mode: ModeId; focus: boolean }) {
+export default function VenueScene({
+  mode,
+  focus,
+}: {
+  mode: ModeId;
+  focus: boolean;
+}) {
   const [visible, setVisible] = useState(true);
   const reduced = useReducedMotion();
   const wrap = useRef<HTMLDivElement>(null);
@@ -648,7 +887,9 @@ export default function VenueScene({ mode, focus }: { mode: ModeId; focus: boole
   const drag = useRef<{ x: number; start: number } | null>(null);
 
   useEffect(() => {
-    const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), { threshold: 0.05 });
+    const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), {
+      threshold: 0.05,
+    });
     if (wrap.current) io.observe(wrap.current);
     return () => io.disconnect();
   }, []);
@@ -668,7 +909,13 @@ export default function VenueScene({ mode, focus }: { mode: ModeId; focus: boole
       }}
       onPointerMove={(e) => {
         if (!drag.current) return;
-        rotation.current.target = Math.max(-0.6, Math.min(0.6, drag.current.start + (e.clientX - drag.current.x) / 400));
+        rotation.current.target = Math.max(
+          -0.6,
+          Math.min(
+            0.6,
+            drag.current.start + (e.clientX - drag.current.x) / 400,
+          ),
+        );
       }}
       onPointerUp={() => (drag.current = null)}
       onPointerLeave={() => (drag.current = null)}
@@ -689,9 +936,19 @@ export default function VenueScene({ mode, focus }: { mode: ModeId; focus: boole
         <Lights mode={mode} />
         <Rig mode={mode} focus={focus} rotation={rotation} />
         <Turntable rotation={rotation}>
-          <Shell kitchenLabelRef={kitchenLabelRef} stairsLabelRef={stairsLabelRef} />
+          <Shell
+            kitchenLabelRef={kitchenLabelRef}
+            stairsLabelRef={stairsLabelRef}
+          />
           {[-1.6, -0.4, 0.8].map((z, i) => (
-            <FoldDesk key={z} wallX={E} z={z} side={-1} open={work} seed={i * 17 + 3} />
+            <FoldDesk
+              key={z}
+              wallX={E}
+              z={z}
+              side={-1}
+              open={work}
+              seed={i * 17 + 3}
+            />
           ))}
           <FoldDesk wallX={Wx} z={-1.75} side={1} open={work} seed={61} />
           <CentreTable mode={mode} reduced={reduced} />
@@ -700,7 +957,10 @@ export default function VenueScene({ mode, focus }: { mode: ModeId; focus: boole
           <PodcastSet mode={mode} />
         </Turntable>
       </Canvas>
-      <div className="pointer-events-none absolute inset-0 z-10 overflow-hidden" aria-hidden>
+      <div
+        className="pointer-events-none absolute inset-0 z-10 overflow-hidden"
+        aria-hidden
+      >
         <span
           ref={kitchenLabelRef}
           style={{ opacity: 0 }}

@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { EnquiryForm } from "@/components/booking/EnquiryForm";
+import { VideoGallery } from "@/components/sections/VideoGallery";
 import { CtaBand } from "@/components/ui/CtaBand";
 import { PageHero } from "@/components/ui/PageHero";
 import { PhotoMosaic } from "@/components/ui/PhotoMosaic";
 import { eventFormats } from "@/content/events";
-import { gallery, img } from "@/lib/images";
+import { gallery, img, videos } from "@/lib/images";
 import { pageMetadata } from "@/lib/seo";
 import { site } from "@/lib/site";
 
@@ -67,9 +68,13 @@ export default function Page() {
 
       <section className="py-16 md:py-20">
         <div className="wrap">
-          <h2 className="t-h2">Recent nights at TGC</h2>
+          <h2 className="t-h2">Recent nights &amp; sports trials at TGC</h2>
+          <p className="measure mt-3 text-ink-muted">From weekend hackathons and community talks to the IOCL table tennis sports trials hosted at our venue.</p>
           <div className="mt-8">
             <PhotoMosaic photos={gallery.filter((p) => p.tag === "Events").slice(0, 5)} />
+          </div>
+          <div className="mt-8">
+            <VideoGallery videos={videos.filter((v) => v.tag === "Events")} />
           </div>
         </div>
       </section>
