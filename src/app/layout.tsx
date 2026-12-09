@@ -20,6 +20,11 @@ export const metadata: Metadata = {
   },
   description: site.description,
   applicationName: site.name,
+  icons: {
+    icon: [{ url: "/favicon.png", type: "image/png", sizes: "1024x1024" }],
+    shortcut: [{ url: "/favicon.png", type: "image/png" }],
+    apple: [{ url: "/favicon.png", type: "image/png", sizes: "1024x1024" }],
+  },
   keywords: baseKeywords,
   authors: [{ name: "Techeve", url: site.links.techeve }],
   creator: "Techeve",
