@@ -14,7 +14,8 @@ import { site } from "@/lib/site";
 const path = "/internships-jaipur";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Internships in Jaipur — MERN, Data Science, Blockchain, Design & Content",
+  title:
+    "Internships in Jaipur - MERN, Data Science, Blockchain, Design & Content",
   description:
     "Paid and unpaid internships in Jaipur and online with Techeve at TGC. Development (MERN, blockchain), data science & AI/ML, design and content. 45-day and 4-month tracks.",
   path,
@@ -38,12 +39,17 @@ export default function Page() {
     <>
       <PageHero
         title="Internships and jobs in Jaipur, at the Techeve table"
-        lead="Paid and unpaid internships, offline at TGC in Jaipur or online, across content, design and development. You work on real Techeve projects, events and clients — not dummy tasks."
+        lead="Paid and unpaid internships, offline at TGC in Jaipur or online, across content, design and development. You work on real Techeve projects, events and clients - not dummy tasks."
         crumbs={[{ name: "Internships", path }]}
         image={img.collab}
         imageAlt="Mentor pairing with an intern on a laptop at Techeve in Jaipur"
       >
-        <a href={site.links.academyPrograms} target="_blank" rel="noopener" className="btn btn-led">
+        <a
+          href={site.links.academyPrograms}
+          target="_blank"
+          rel="noopener"
+          className="btn btn-led"
+        >
           Explore Techeve Academy
         </a>
         <Link href="#apply" className="btn btn-ghost">
@@ -53,9 +59,12 @@ export default function Page() {
 
       <section className="tiles py-16 md:py-20">
         <div className="wrap">
-          <h2 className="t-h2">Three pillars: content, design and development</h2>
+          <h2 className="t-h2">
+            Three pillars: content, design and development
+          </h2>
           <p className="measure mt-4 text-ink-dark-muted">
-            Techeve’s work runs on these three, so our internships and jobs do too. Data science and AI/ML sit alongside development. Tracks run as
+            Techeve’s work runs on these three, so our internships and jobs do
+            too. Data science and AI/ML sit alongside development. Tracks run as
             45 days or 4 months.
           </p>
           <ul className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
@@ -88,28 +97,48 @@ export default function Page() {
             <h2 className="t-h2">What a Techeve internship looks like</h2>
             <div className="mt-5 text-ink-muted">
               <p>
-                You get a desk at TGC (or a seat on our online cohort), a mentor, and a weekly review. Development interns ship features. Design
-                interns make what goes on the projector and on Instagram. Content interns run the studio and our socials.
+                You get a desk at TGC (or a seat on our online cohort), a
+                mentor, and a weekly review. Development interns ship features.
+                Design interns make what goes on the projector and on Instagram.
+                Content interns run the studio and our socials.
               </p>
               <ul>
                 <li>Offline in Jaipur at TGC, or fully online</li>
-                <li>Paid and unpaid roles, depending on track and experience</li>
+                <li>
+                  Paid and unpaid roles, depending on track and experience
+                </li>
                 <li>45-day and 4-month tracks</li>
-                <li>Certificate, portfolio work and a reference from Techeve</li>
-                <li>Top interns are offered paid roles and freelance work with partner clients</li>
+                <li>
+                  Certificate, portfolio work and a reference from Techeve
+                </li>
+                <li>
+                  Top interns are offered paid roles and freelance work with
+                  partner clients
+                </li>
               </ul>
             </div>
           </div>
           <div className="panel p-7">
             <h3 className="t-h3">Want to learn first?</h3>
             <p className="mt-2 text-ink-muted">
-              Techeve Academy runs the MERN stack and Data Science & AI/ML programs, taught in person at TGC. Many interns start as students.
+              Techeve Academy runs the MERN stack and Data Science & AI/ML
+              programs, taught in person at TGC. Many interns start as students.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
-              <a href={site.links.academy} target="_blank" rel="noopener" className="btn btn-primary">
+              <a
+                href={site.links.academy}
+                target="_blank"
+                rel="noopener"
+                className="btn btn-primary"
+              >
                 Go to Techeve Academy
               </a>
-              <a href={site.links.techeve} target="_blank" rel="noopener" className="btn btn-ghost">
+              <a
+                href={site.links.techeve}
+                target="_blank"
+                rel="noopener"
+                className="btn btn-ghost"
+              >
                 Visit techeve.in
               </a>
             </div>
@@ -117,15 +146,24 @@ export default function Page() {
         </div>
       </section>
 
-      <section id="apply" className="scroll-mt-20 border-t border-line py-16 md:py-20">
+      <section
+        id="apply"
+        className="scroll-mt-20 border-t border-line py-16 md:py-20"
+      >
         <div className="wrap grid gap-8 lg:grid-cols-[0.7fr_1.3fr]">
           <div>
             <h2 className="t-h2">Apply for an internship</h2>
-            <p className="measure mt-4 text-ink-muted">Pick a track and tell us a little about yourself. Portfolio or GitHub links help.</p>
+            <p className="measure mt-4 text-ink-muted">
+              Pick a track and tell us a little about yourself. Portfolio or
+              GitHub links help.
+            </p>
           </div>
           <EnquiryForm
             kinds={[
-              { id: "internship-development", label: "Development (MERN / Next.js)" },
+              {
+                id: "internship-development",
+                label: "Development (MERN / Next.js)",
+              },
               { id: "internship-blockchain", label: "Blockchain & Web3" },
               { id: "internship-data", label: "Data science / AI-ML" },
               { id: "internship-design", label: "Design" },
@@ -136,14 +174,26 @@ export default function Page() {
             showGuests={false}
             messageLabel="College / experience, and links to your work"
             submitLabel="Send application"
-            extraField={{ name: "mode", label: "Mode", options: ["Offline at TGC Jaipur", "Online", "Either"] }}
+            extraField={{
+              name: "mode",
+              label: "Mode",
+              options: ["Offline at TGC Jaipur", "Online", "Either"],
+            }}
           />
         </div>
       </section>
 
       <section className="pb-16 md:pb-20">
         <div className="wrap">
-          <PhotoMosaic photos={[gallery[10], gallery[7], gallery[5], gallery[12], gallery[13]].filter(Boolean)} />
+          <PhotoMosaic
+            photos={[
+              gallery[10],
+              gallery[7],
+              gallery[5],
+              gallery[12],
+              gallery[13],
+            ].filter(Boolean)}
+          />
         </div>
       </section>
 
@@ -154,7 +204,12 @@ export default function Page() {
         </div>
       </section>
 
-      <CtaBand title="Start where Jaipur’s builders sit" body="Apply above, or come in for a workshop and meet the team first." primary={{ href: "#apply", label: "Apply now" }} secondary={{ href: "/events-workshops-jaipur", label: "See workshops" }} />
+      <CtaBand
+        title="Start where Jaipur’s builders sit"
+        body="Apply above, or come in for a workshop and meet the team first."
+        primary={{ href: "#apply", label: "Apply now" }}
+        secondary={{ href: "/events-workshops-jaipur", label: "See workshops" }}
+      />
     </>
   );
 }

@@ -7,11 +7,16 @@ import { GST_PERCENT, services } from "@/lib/services";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Pricing — Coworking, Gaming, Studio & Meeting Room Rates in Jaipur",
+  title: "Pricing - Coworking, Gaming, Studio & Meeting Room Rates in Jaipur",
   description:
     "Every TGC price in one place: coworking ₹199/hr or ₹3,999/month, gaming ₹99/hr, podcast studio from ₹799/hr, meeting room ₹999/hr, movies from ₹99/person.",
   path: "/pricing",
-  keywords: ["coworking space price Jaipur", "affordable coworking Jaipur", "studio rent price Jaipur", "meeting room price Jaipur"],
+  keywords: [
+    "coworking space price Jaipur",
+    "affordable coworking Jaipur",
+    "studio rent price Jaipur",
+    "meeting room price Jaipur",
+  ],
 });
 
 export default function Page() {
@@ -21,7 +26,9 @@ export default function Page() {
         <Breadcrumbs items={[{ name: "Pricing", path: "/pricing" }]} />
         <h1 className="t-hero mt-5">The rate card</h1>
         <p className="t-lead measure mt-5 text-ink-muted">
-          What you see is what you pay{GST_PERCENT ? `, plus ${GST_PERCENT}% GST` : ""}. Parties and long-term incubation are quoted separately.
+          What you see is what you pay
+          {GST_PERCENT ? `, plus ${GST_PERCENT}% GST` : ""}. Parties and
+          long-term incubation are quoted separately.
         </p>
         <nav aria-label="Jump to a space" className="mt-8 flex flex-wrap gap-2">
           {services.map((s) => (
@@ -47,7 +54,15 @@ export default function Page() {
           ))}
         </div>
       </section>
-      <CtaBand title="Planning a party?" body="Birthdays, kitty parties and get-togethers are quoted with food. Send us the details." primary={{ href: "/party-venue-jaipur#enquire", label: "Get a party quote" }} secondary={{ href: "/book", label: "Book a slot" }} />
+      <CtaBand
+        title="Planning a party?"
+        body="Birthdays, kitty parties and get-togethers are quoted with food. Send us the details."
+        primary={{
+          href: "/party-venue-jaipur#enquire",
+          label: "Get a party quote",
+        }}
+        secondary={{ href: "/book", label: "Book a slot" }}
+      />
     </>
   );
 }

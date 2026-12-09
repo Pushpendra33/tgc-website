@@ -11,15 +11,31 @@ export function Footer() {
       <div className="slats h-3 opacity-90" aria-hidden />
       <div className="wrap grid gap-12 py-16 md:grid-cols-[1.3fr_1fr_1fr_1.2fr]">
         <div>
-          <Image src={fullLogo} alt="Techeve Gaming and Co-working logo" className="h-auto w-56" sizes="224px" />
+          <Image
+            src={fullLogo}
+            alt="Techeve Gaming and Co-working logo"
+            className="h-auto w-56"
+            sizes="224px"
+          />
           <p className="mt-4 max-w-xs text-ink-muted">
-            Jaipur&apos;s first gaming + coworking space. Work, play and create under one roof — a Techeve space.
+            Jaipur&apos;s first gaming + coworking space. Work, play and create
+            under one roof - a Techeve space.
           </p>
           <div className="mt-6 flex flex-wrap gap-2">
-            <a className="chip hover:border-led" href={site.links.techeve} target="_blank" rel="noopener">
+            <a
+              className="chip hover:border-led"
+              href={site.links.techeve}
+              target="_blank"
+              rel="noopener"
+            >
               techeve.in
             </a>
-            <a className="chip hover:border-led" href={site.links.academy} target="_blank" rel="noopener">
+            <a
+              className="chip hover:border-led"
+              href={site.links.academy}
+              target="_blank"
+              rel="noopener"
+            >
               Techeve Academy
             </a>
           </div>
@@ -64,7 +80,9 @@ export function Footer() {
         <div>
           <h2 className="font-display text-base text-ink">Visit</h2>
           <address className="mt-4 grid gap-2 not-italic text-ink-muted">
-            <span>{address || `${site.address.city}, ${site.address.region}`}</span>
+            <span>
+              {address || `${site.address.city}, ${site.address.region}`}
+            </span>
             <span>{site.hours.note}</span>
             {site.phone && (
               <a className="hover:text-ink" href={`tel:${site.phone}`}>
@@ -74,18 +92,38 @@ export function Footer() {
             <a className="hover:text-ink" href={`mailto:${site.email}`}>
               {site.email}
             </a>
-            <a className="link mt-1 text-ink" href={site.mapsUrl} target="_blank" rel="noopener">
+            <a
+              className="link mt-1 text-ink"
+              href={site.mapsUrl}
+              target="_blank"
+              rel="noopener"
+            >
               Get directions
             </a>
           </address>
           <div className="mt-6 flex gap-4 text-sm text-ink-muted">
-            <a className="hover:text-ink" href={site.social.instagram} target="_blank" rel="noopener">
+            <a
+              className="hover:text-ink"
+              href={site.social.instagram}
+              target="_blank"
+              rel="noopener"
+            >
               Instagram
             </a>
-            <a className="hover:text-ink" href={site.social.linkedin} target="_blank" rel="noopener">
+            <a
+              className="hover:text-ink"
+              href={site.social.linkedin}
+              target="_blank"
+              rel="noopener"
+            >
               LinkedIn
             </a>
-            <a className="hover:text-ink" href={site.social.x} target="_blank" rel="noopener">
+            <a
+              className="hover:text-ink"
+              href={site.social.x}
+              target="_blank"
+              rel="noopener"
+            >
               X
             </a>
           </div>
@@ -93,7 +131,9 @@ export function Footer() {
       </div>
       <div className="border-t border-line">
         <div className="wrap flex flex-col gap-2 py-6 text-sm text-ink-muted sm:flex-row sm:justify-between">
-          <span>© {new Date().getFullYear()} Techeve. All rights reserved.</span>
+          <span>
+            © {new Date().getFullYear()} Techeve. All rights reserved.
+          </span>
           <span>Best coworking, gaming & internship space in Jaipur.</span>
         </div>
       </div>

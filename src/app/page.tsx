@@ -15,7 +15,7 @@ import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
   ...pageMetadata({
-    title: "Techeve Gaming & Coworking (TGC Jaipur) — Work, Play & Create",
+    title: "Techeve Gaming & Coworking (TGC Jaipur) - Work, Play & Create",
     description:
       "Techeve Gaming & Coworking (TGC) is Jaipur's first gaming + coworking space by Techeve. Affordable coworking from ₹199/hr, table tennis, chess & carrom, podcast studio, projector meeting room, movie nights, parties and internships.",
     path: "",
@@ -31,7 +31,7 @@ export const metadata: Metadata = {
     ],
   }),
   title: {
-    absolute: "Techeve Gaming & Coworking (TGC Jaipur) — Work, Play & Create",
+    absolute: "Techeve Gaming & Coworking (TGC Jaipur) - Work, Play & Create",
   },
 };
 
@@ -107,7 +107,7 @@ export default function Home() {
             </div>
             <ul className="mt-8 grid gap-1.5 text-[0.95rem] text-ink-muted">
               <li>
-                Open 6 am to 11 pm — night bookings also available as per
+                Open 6 am to 11 pm - night bookings also available as per
                 requirement. Down the stairs, in the basement.
               </li>
               <li>
@@ -120,7 +120,7 @@ export default function Home() {
                 >
                   Techeve
                 </a>{" "}
-                space — home of the Jaipur tech community.
+                space - home of the Jaipur tech community.
               </li>
             </ul>
           </div>
@@ -139,7 +139,7 @@ export default function Home() {
               projector screen on the wood-slat north wall. Fold-down desks
               under the AC on the east. Stairs down from the street on the
               south, and the table tennis table in the middle. Book any setup by
-              the hour — the booking system won&apos;t let two setups clash.
+              the hour - the booking system won&apos;t let two setups clash.
             </p>
             <Link href="/pricing" className="btn btn-ghost mt-6">
               Compare all prices

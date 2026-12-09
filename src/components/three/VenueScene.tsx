@@ -17,7 +17,7 @@ import {
 import { modes, OVERVIEW, type ModeId } from "./venue-modes";
 
 /*
- * The real TGC floor plan — one ~400 sq ft basement room (1 unit ≈ 1 m):
+ * The real TGC floor plan - one ~400 sq ft basement room (1 unit ≈ 1 m):
  *   North (−z): wood-slat wall, lit Techeve sign, podcast set, drop-down projector screen, LED cove
  *   East  (+x): white tiles, AC, three fold-down coworking desks
  *   West  (−x): kitchen + washroom doors, one fold-down desk

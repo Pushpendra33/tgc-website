@@ -6,7 +6,7 @@ import { pageMetadata } from "@/lib/seo";
 const path = "/meeting-room-jaipur";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Meeting & Conference Room in Jaipur with Projector — 15 to 20 People",
+  title: "Meeting & Conference Room in Jaipur with Projector - 15 to 20 People",
   description:
     "Book a projector meeting space in Jaipur for 15–20 people: a conference table, drop-down screen, Wi-Fi and AC. ₹999/hr or ₹3,999 for a 6-hour block.",
   path,
@@ -35,25 +35,57 @@ export default function Page() {
       intro={
         <>
           <p>
-            TGC is one convertible room. For meetings, the table tennis table in the middle takes a conference mat, the chairs come in, and the
-            ceiling projector throws onto the drop-down screen on the north wall. It seats 15 to 20. Book it at ₹999 an hour for a quick review or
-            interview round.
+            TGC is one convertible room. For meetings, the table tennis table in
+            the middle takes a conference mat, the chairs come in, and the
+            ceiling projector throws onto the drop-down screen on the north
+            wall. It seats 15 to 20. Book it at ₹999 an hour for a quick review
+            or interview round.
           </p>
           <p>
-            For trainings, hackathon kick-offs and offsites, the 6-hour block is ₹3,999 for 10–20 people. Add chai from the kitchen and use the
-            gaming zone during breaks — your team will want to come back.
+            For trainings, hackathon kick-offs and offsites, the 6-hour block is
+            ₹3,999 for 10–20 people. Add chai from the kitchen and use the
+            gaming zone during breaks - your team will want to come back.
           </p>
         </>
       }
       highlights={[
-        { emoji: "📽️", title: "Projector + screen", text: "Ceiling projector, screen rolls down on cue." },
-        { emoji: "👥", title: "15–20 seats", text: "Around the TT table under its conference mat." },
-        { emoji: "📶", title: "Wi-Fi & AC", text: "Reliable for hybrid calls." },
-        { emoji: "☕", title: "Kitchen on site", text: "Chai, coffee and snacks for breaks." },
+        {
+          emoji: "📽️",
+          title: "Projector + screen",
+          text: "Ceiling projector, screen rolls down on cue.",
+        },
+        {
+          emoji: "👥",
+          title: "15–20 seats",
+          text: "Around the TT table under its conference mat.",
+        },
+        {
+          emoji: "📶",
+          title: "Wi-Fi & AC",
+          text: "Reliable for hybrid calls.",
+        },
+        {
+          emoji: "☕",
+          title: "Kitchen on site",
+          text: "Chai, coffee and snacks for breaks.",
+        },
       ]}
-      photos={gallery.filter((p) => p.tag === "Meeting room" || p.tag === "Events").slice(0, 5)}
+      photos={gallery
+        .filter((p) => p.tag === "Meeting room" || p.tag === "Events")
+        .slice(0, 5)}
       faqTopic="Meeting & movies"
-      cta={{ title: "Lock in the room", body: "Pick a date and time. Confirmation and directions land in your inbox and WhatsApp.", primary: { href: "/book?plan=meeting-hourly", label: "Book the meeting room" }, secondary: { href: "/book?plan=meeting-6h", label: "Book a 6-hour block" } }}
+      cta={{
+        title: "Lock in the room",
+        body: "Pick a date and time. Confirmation and directions land in your inbox and WhatsApp.",
+        primary: {
+          href: "/book?plan=meeting-hourly",
+          label: "Book the meeting room",
+        },
+        secondary: {
+          href: "/book?plan=meeting-6h",
+          label: "Book a 6-hour block",
+        },
+      }}
     />
   );
 }

@@ -26,10 +26,24 @@ function useSpin() {
   return { ref, flick };
 }
 
-function Hoverable({ children, position, rotation, still }: { children: React.ReactNode; position: [number, number, number]; rotation?: [number, number, number]; still?: boolean }) {
+function Hoverable({
+  children,
+  position,
+  rotation,
+  still,
+}: {
+  children: React.ReactNode;
+  position: [number, number, number];
+  rotation?: [number, number, number];
+  still?: boolean;
+}) {
   const { ref, flick } = useSpin();
   return (
-    <Float speed={still ? 0 : 1.6} rotationIntensity={still ? 0 : 0.5} floatIntensity={still ? 0 : 0.9}>
+    <Float
+      speed={still ? 0 : 1.6}
+      rotationIntensity={still ? 0 : 0.5}
+      floatIntensity={still ? 0 : 0.9}
+    >
       <group
         ref={ref}
         position={position}
@@ -68,26 +82,81 @@ function Dice() {
     const s = 0.5;
     const o = 0.26;
     const faces: { n: THREE.Vector3; up: THREE.Vector3; count: number }[] = [
-      { n: new THREE.Vector3(0, 0, 1), up: new THREE.Vector3(0, 1, 0), count: 1 },
-      { n: new THREE.Vector3(1, 0, 0), up: new THREE.Vector3(0, 1, 0), count: 3 },
-      { n: new THREE.Vector3(0, 1, 0), up: new THREE.Vector3(0, 0, 1), count: 5 },
-      { n: new THREE.Vector3(0, 0, -1), up: new THREE.Vector3(0, 1, 0), count: 6 },
-      { n: new THREE.Vector3(-1, 0, 0), up: new THREE.Vector3(0, 1, 0), count: 4 },
-      { n: new THREE.Vector3(0, -1, 0), up: new THREE.Vector3(0, 0, 1), count: 2 },
+      {
+        n: new THREE.Vector3(0, 0, 1),
+        up: new THREE.Vector3(0, 1, 0),
+        count: 1,
+      },
+      {
+        n: new THREE.Vector3(1, 0, 0),
+        up: new THREE.Vector3(0, 1, 0),
+        count: 3,
+      },
+      {
+        n: new THREE.Vector3(0, 1, 0),
+        up: new THREE.Vector3(0, 0, 1),
+        count: 5,
+      },
+      {
+        n: new THREE.Vector3(0, 0, -1),
+        up: new THREE.Vector3(0, 1, 0),
+        count: 6,
+      },
+      {
+        n: new THREE.Vector3(-1, 0, 0),
+        up: new THREE.Vector3(0, 1, 0),
+        count: 4,
+      },
+      {
+        n: new THREE.Vector3(0, -1, 0),
+        up: new THREE.Vector3(0, 0, 1),
+        count: 2,
+      },
     ];
     const layouts: Record<number, [number, number][]> = {
       1: [[0, 0]],
-      2: [[-1, -1], [1, 1]],
-      3: [[-1, -1], [0, 0], [1, 1]],
-      4: [[-1, -1], [1, -1], [-1, 1], [1, 1]],
-      5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]],
-      6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]],
+      2: [
+        [-1, -1],
+        [1, 1],
+      ],
+      3: [
+        [-1, -1],
+        [0, 0],
+        [1, 1],
+      ],
+      4: [
+        [-1, -1],
+        [1, -1],
+        [-1, 1],
+        [1, 1],
+      ],
+      5: [
+        [-1, -1],
+        [1, -1],
+        [0, 0],
+        [-1, 1],
+        [1, 1],
+      ],
+      6: [
+        [-1, -1],
+        [1, -1],
+        [-1, 0],
+        [1, 0],
+        [-1, 1],
+        [1, 1],
+      ],
     };
     const out: THREE.Vector3[] = [];
     for (const f of faces) {
       const right = new THREE.Vector3().crossVectors(f.up, f.n);
       for (const [a, b] of layouts[f.count]) {
-        out.push(f.n.clone().multiplyScalar(s + 0.001).add(right.clone().multiplyScalar(a * o)).add(f.up.clone().multiplyScalar(b * o)));
+        out.push(
+          f.n
+            .clone()
+            .multiplyScalar(s + 0.001)
+            .add(right.clone().multiplyScalar(a * o))
+            .add(f.up.clone().multiplyScalar(b * o)),
+        );
       }
     }
     return out;
@@ -148,7 +217,12 @@ function Striker() {
     <group rotation={[Math.PI / 2.4, 0, 0]}>
       <mesh>
         <cylinderGeometry args={[0.55, 0.55, 0.12, 40]} />
-        <meshStandardMaterial color="#ff6b8b" roughness={0.25} transparent opacity={0.92} />
+        <meshStandardMaterial
+          color="#ff6b8b"
+          roughness={0.25}
+          transparent
+          opacity={0.92}
+        />
       </mesh>
       <mesh position={[0, 0.065, 0]}>
         <torusGeometry args={[0.32, 0.025, 8, 40]} />
@@ -205,7 +279,13 @@ function Controller() {
         <meshStandardMaterial color="#26282d" roughness={0.5} />
       </RoundedBox>
       {[-1, 1].map((s) => (
-        <RoundedBox key={s} args={[0.55, 0.85, 0.36]} radius={0.2} position={[s * 0.62, -0.32, 0]} rotation={[0, 0, s * 0.35]}>
+        <RoundedBox
+          key={s}
+          args={[0.55, 0.85, 0.36]}
+          radius={0.2}
+          position={[s * 0.62, -0.32, 0]}
+          rotation={[0, 0, s * 0.35]}
+        >
           <meshStandardMaterial color="#26282d" roughness={0.5} />
         </RoundedBox>
       ))}
@@ -226,7 +306,11 @@ function Controller() {
       ].map(([x, y, c]) => (
         <mesh key={c as string} position={[x as number, y as number, 0.2]}>
           <sphereGeometry args={[0.06, 16, 16]} />
-          <meshStandardMaterial color={c as string} emissive={c as string} emissiveIntensity={0.4} />
+          <meshStandardMaterial
+            color={c as string}
+            emissive={c as string}
+            emissiveIntensity={0.4}
+          />
         </mesh>
       ))}
     </group>
@@ -237,7 +321,12 @@ function Ball() {
   return (
     <mesh>
       <sphereGeometry args={[0.32, 32, 32]} />
-      <meshStandardMaterial color="#ffffff" roughness={0.35} emissive="#ffb85c" emissiveIntensity={0.08} />
+      <meshStandardMaterial
+        color="#ffffff"
+        roughness={0.35}
+        emissive="#ffb85c"
+        emissiveIntensity={0.08}
+      />
     </mesh>
   );
 }
@@ -247,30 +336,56 @@ function Cluster({ reduced }: { reduced: boolean }) {
   useFrame(({ pointer }, dt) => {
     if (!ref.current) return;
     const k = 1 - Math.pow(0.02, dt);
-    ref.current.rotation.y += ((reduced ? 0 : pointer.x * 0.35) - ref.current.rotation.y) * k;
-    ref.current.rotation.x += ((reduced ? 0 : -pointer.y * 0.2) - ref.current.rotation.x) * k;
+    ref.current.rotation.y +=
+      ((reduced ? 0 : pointer.x * 0.35) - ref.current.rotation.y) * k;
+    ref.current.rotation.x +=
+      ((reduced ? 0 : -pointer.y * 0.2) - ref.current.rotation.x) * k;
   });
   return (
     <group ref={ref}>
-      <Hoverable still={reduced} position={[-2.3, 0.6, 0]} rotation={[0.2, 0.5, -0.4]}>
+      <Hoverable
+        still={reduced}
+        position={[-2.3, 0.6, 0]}
+        rotation={[0.2, 0.5, -0.4]}
+      >
         <Paddle />
       </Hoverable>
       <Hoverable still={reduced} position={[-0.6, 1.5, 0.6]}>
         <Ball />
       </Hoverable>
-      <Hoverable still={reduced} position={[0.4, -0.2, 0.4]} rotation={[0.6, 0.8, 0.2]}>
+      <Hoverable
+        still={reduced}
+        position={[0.4, -0.2, 0.4]}
+        rotation={[0.6, 0.8, 0.2]}
+      >
         <Dice />
       </Hoverable>
-      <Hoverable still={reduced} position={[2.3, 0.3, -0.4]} rotation={[0.1, 0, 0.15]}>
+      <Hoverable
+        still={reduced}
+        position={[2.3, 0.3, -0.4]}
+        rotation={[0.1, 0, 0.15]}
+      >
         <ChessKing />
       </Hoverable>
-      <Hoverable still={reduced} position={[-1.4, -1.5, 0.3]} rotation={[0, 0.3, 0]}>
+      <Hoverable
+        still={reduced}
+        position={[-1.4, -1.5, 0.3]}
+        rotation={[0, 0.3, 0]}
+      >
         <Striker />
       </Hoverable>
-      <Hoverable still={reduced} position={[1.5, -1.6, 0.5]} rotation={[0.2, -0.5, 0.25]}>
+      <Hoverable
+        still={reduced}
+        position={[1.5, -1.6, 0.5]}
+        rotation={[0.2, -0.5, 0.25]}
+      >
         <Card />
       </Hoverable>
-      <Hoverable still={reduced} position={[0.9, 1.85, -0.6]} rotation={[0.4, -0.3, 0.1]}>
+      <Hoverable
+        still={reduced}
+        position={[0.9, 1.85, -0.6]}
+        rotation={[0.4, -0.3, 0.1]}
+      >
         <Controller />
       </Hoverable>
     </group>
@@ -289,9 +404,18 @@ export default function GameObjects() {
   }, []);
   return (
     <div ref={wrap} className="h-full w-full">
-      <Canvas dpr={[1, 1.75]} frameloop={visible ? "always" : "never"} camera={{ position: [0, 0, 8], fov: 40 }} aria-label="Floating 3D game pieces — tap one to spin it">
+      <Canvas
+        dpr={[1, 1.75]}
+        frameloop={visible ? "always" : "never"}
+        camera={{ position: [0, 0, 8], fov: 40 }}
+        aria-label="Floating 3D game pieces - tap one to spin it"
+      >
         <ambientLight intensity={0.7} />
-        <directionalLight position={[4, 6, 5]} intensity={1.8} color="#fff1e0" />
+        <directionalLight
+          position={[4, 6, 5]}
+          intensity={1.8}
+          color="#fff1e0"
+        />
         <pointLight position={[-5, -2, 3]} intensity={30} color="#24d2f8" />
         <pointLight position={[5, 3, 2]} intensity={20} color="#ffb85c" />
         <Cluster reduced={reduced} />

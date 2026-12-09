@@ -7,10 +7,15 @@ import { pageMetadata } from "@/lib/seo";
 import { fullAddress, site, whatsappLink } from "@/lib/site";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Contact & Directions — TGC Jaipur",
-  description: "Find TGC (Techeve Gaming & Coworking) in Jaipur. Timings, directions on Google Maps, phone, WhatsApp and email.",
+  title: "Contact & Directions - TGC Jaipur",
+  description:
+    "Find TGC (Techeve Gaming & Coworking) in Jaipur. Timings, directions on Google Maps, phone, WhatsApp and email.",
   path: "/contact",
-  keywords: ["TGC Jaipur address", "Techeve contact", "coworking space near me Jaipur"],
+  keywords: [
+    "TGC Jaipur address",
+    "Techeve contact",
+    "coworking space near me Jaipur",
+  ],
 });
 
 export default function Page() {
@@ -24,8 +29,16 @@ export default function Page() {
           <address className="panel grid gap-4 p-6 not-italic">
             <div>
               <h2 className="label text-ink-muted">Address</h2>
-              <p className="text-lg">{fullAddress() || `${site.address.city}, ${site.address.region}`}</p>
-              <a href={site.mapsUrl} target="_blank" rel="noopener" className="btn btn-led mt-3 !py-2.5">
+              <p className="text-lg">
+                {fullAddress() ||
+                  `${site.address.city}, ${site.address.region}`}
+              </p>
+              <a
+                href={site.mapsUrl}
+                target="_blank"
+                rel="noopener"
+                className="btn btn-led mt-3 !py-2.5"
+              >
                 Get directions
               </a>
             </div>
@@ -60,11 +73,21 @@ export default function Page() {
           </address>
           <figure className="grid grid-cols-[7rem_1fr] items-center gap-4 rounded-[var(--radius-panel)] border border-line p-3">
             <div className="relative aspect-[3/4] overflow-hidden rounded-lg">
-              <Image src={img.stairs} alt="Stairs down into the TGC basement" fill sizes="112px" placeholder="blur" className="object-cover" />
+              <Image
+                src={img.stairs}
+                alt="Stairs down into the TGC basement"
+                fill
+                sizes="112px"
+                placeholder="blur"
+                className="object-cover"
+              />
             </div>
             <figcaption className="text-ink-muted">
-              <span className="block font-display text-lg font-semibold text-ink">We&apos;re in the basement</span>
-              Take the stairs down from street level. The whole space is one room at the bottom.
+              <span className="block font-display text-lg font-semibold text-ink">
+                We&apos;re in the basement
+              </span>
+              Take the stairs down from street level. The whole space is one
+              room at the bottom.
             </figcaption>
           </figure>
           {site.mapsEmbedUrl && (

@@ -7,10 +7,16 @@ import { pageMetadata } from "@/lib/seo";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Gallery — Photos & Videos Inside TGC Jaipur",
-  description: "Photos and videos of the TGC coworking floor, table tennis matches, IOCL sports trials, meeting room and Techeve events in Jaipur.",
+  title: "Gallery - Photos & Videos Inside TGC Jaipur",
+  description:
+    "Photos and videos of the TGC coworking floor, table tennis matches, IOCL sports trials, meeting room and Techeve events in Jaipur.",
   path: "/gallery",
-  keywords: ["TGC Jaipur photos", "IOCL table tennis trials Jaipur", "coworking space Jaipur photos", "gaming zone Jaipur videos"],
+  keywords: [
+    "TGC Jaipur photos",
+    "IOCL table tennis trials Jaipur",
+    "coworking space Jaipur photos",
+    "gaming zone Jaipur videos",
+  ],
 });
 
 export default function Page() {
@@ -20,8 +26,14 @@ export default function Page() {
         <Breadcrumbs items={[{ name: "Gallery", path: "/gallery" }]} />
         <h1 className="t-hero mt-5">Inside TGC</h1>
         <p className="t-lead measure mt-5 text-ink-muted">
-          The coworking floor, the gaming zone, IOCL table tennis trials, the meeting room and a few of our favourite nights. More on{" "}
-          <a className="link text-ink" href={site.social.instagram} target="_blank" rel="noopener">
+          The coworking floor, the gaming zone, IOCL table tennis trials, the
+          meeting room and a few of our favourite nights. More on{" "}
+          <a
+            className="link text-ink"
+            href={site.social.instagram}
+            target="_blank"
+            rel="noopener"
+          >
             @tgc.in
           </a>
           .

@@ -14,7 +14,7 @@ const path = "/events-workshops-jaipur";
 export const metadata: Metadata = pageMetadata({
   title: "Tech Events, Hackathons & Workshops in Jaipur",
   description:
-    "Weekly workshops, monthly hackathons, founder meetups and TT tournaments at TGC — the home of Techeve, Jaipur’s tech community for students, developers and founders.",
+    "Weekly workshops, monthly hackathons, founder meetups and TT tournaments at TGC - the home of Techeve, Jaipur’s tech community for students, developers and founders.",
   path,
   keywords: [
     "tech events in Jaipur",
@@ -33,12 +33,17 @@ export default function Page() {
     <>
       <PageHero
         title="Something is always on at TGC"
-        lead="Techeve runs workshops every week and a bigger event every month — hackathons, founder meetups, tournaments and talks. Most are free for the community."
+        lead="Techeve runs workshops every week and a bigger event every month - hackathons, founder meetups, tournaments and talks. Most are free for the community."
         crumbs={[{ name: "Events & workshops", path }]}
         image={img.eventSession}
         imageAlt="Hackathon session with laptops around the table at TGC Jaipur"
       >
-        <a href={site.links.events} target="_blank" rel="noopener" className="btn btn-led">
+        <a
+          href={site.links.events}
+          target="_blank"
+          rel="noopener"
+          className="btn btn-led"
+        >
           See upcoming events
         </a>
         <a href="#host" className="btn btn-ghost">
@@ -69,9 +74,14 @@ export default function Page() {
       <section className="py-16 md:py-20">
         <div className="wrap">
           <h2 className="t-h2">Recent nights &amp; sports trials at TGC</h2>
-          <p className="measure mt-3 text-ink-muted">From weekend hackathons and community talks to the IOCL table tennis sports trials hosted at our venue.</p>
+          <p className="measure mt-3 text-ink-muted">
+            From weekend hackathons and community talks to the IOCL table tennis
+            sports trials hosted at our venue.
+          </p>
           <div className="mt-8">
-            <PhotoMosaic photos={gallery.filter((p) => p.tag === "Events").slice(0, 5)} />
+            <PhotoMosaic
+              photos={gallery.filter((p) => p.tag === "Events").slice(0, 5)}
+            />
           </div>
           <div className="mt-8">
             <VideoGallery videos={videos.filter((v) => v.tag === "Events")} />
@@ -79,12 +89,16 @@ export default function Page() {
         </div>
       </section>
 
-      <section id="host" className="scroll-mt-20 border-t border-line py-16 md:py-20">
+      <section
+        id="host"
+        className="scroll-mt-20 border-t border-line py-16 md:py-20"
+      >
         <div className="wrap grid gap-8 lg:grid-cols-[0.7fr_1.3fr]">
           <div>
             <h2 className="t-h2">Host your workshop or meetup</h2>
             <p className="measure mt-4 text-ink-muted">
-              Communities, colleges and companies use TGC for sessions of up to 20 people. We can help with promotion to the Techeve community,
+              Communities, colleges and companies use TGC for sessions of up to
+              20 people. We can help with promotion to the Techeve community,
               on-ground support and social media coverage.
             </p>
           </div>
@@ -100,7 +114,15 @@ export default function Page() {
         </div>
       </section>
 
-      <CtaBand title="Join the next one" body="Follow Techeve for dates, or drop in for a workshop this week." primary={{ href: site.links.events, label: "Upcoming events on techeve.in" }} secondary={{ href: "/book", label: "Book a desk for the day" }} />
+      <CtaBand
+        title="Join the next one"
+        body="Follow Techeve for dates, or drop in for a workshop this week."
+        primary={{
+          href: site.links.events,
+          label: "Upcoming events on techeve.in",
+        }}
+        secondary={{ href: "/book", label: "Book a desk for the day" }}
+      />
     </>
   );
 }

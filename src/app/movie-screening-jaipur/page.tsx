@@ -35,23 +35,46 @@ export default function Page() {
       intro={
         <>
           <p>
-            Groups of 10 or more pay ₹99 a head. Smaller groups pay ₹199 a head. Either way the whole room is booked only for you for up to three
+            Groups of 10 or more pay ₹99 a head. Smaller groups pay ₹199 a head.
+            Either way the whole room is booked only for you for up to three
             hours, so you can pause, talk and replay the best scene.
           </p>
           <p>
-            Pair it with a birthday or a get-together and we’ll arrange food from the kitchen. Everything — games, the movie and food — is under
+            Pair it with a birthday or a get-together and we’ll arrange food
+            from the kitchen. Everything - games, the movie and food - is under
             one roof.
           </p>
         </>
       }
       highlights={[
-        { emoji: "🎬", title: "Any platform", text: "Bring your login, we bring the screen." },
-        { emoji: "🔊", title: "Projector + sound", text: "Big picture, room-filling audio." },
-        { emoji: "🍿", title: "Kitchen snacks", text: "Ask us to arrange food." },
-        { emoji: "🏓", title: "Games for the interval", text: "Table tennis and carrom are right there." },
+        {
+          emoji: "🎬",
+          title: "Any platform",
+          text: "Bring your login, we bring the screen.",
+        },
+        {
+          emoji: "🔊",
+          title: "Projector + sound",
+          text: "Big picture, room-filling audio.",
+        },
+        {
+          emoji: "🍿",
+          title: "Kitchen snacks",
+          text: "Ask us to arrange food.",
+        },
+        {
+          emoji: "🏓",
+          title: "Games for the interval",
+          text: "Table tennis and carrom are right there.",
+        },
       ]}
       faqTopic="Meeting & movies"
-      cta={{ title: "Round up the group", body: "10 or more and it’s ₹99 each.", primary: { href: "/book?plan=movie-show", label: "Book a screening" }, secondary: { href: "/party-venue-jaipur", label: "Make it a party" } }}
+      cta={{
+        title: "Round up the group",
+        body: "10 or more and it’s ₹99 each.",
+        primary: { href: "/book?plan=movie-show", label: "Book a screening" },
+        secondary: { href: "/party-venue-jaipur", label: "Make it a party" },
+      }}
     />
   );
 }

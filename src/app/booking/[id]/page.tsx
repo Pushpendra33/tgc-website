@@ -13,9 +13,18 @@ import { fullAddress, site } from "@/lib/site";
 import { formatDate } from "@/lib/time";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Your booking", robots: { index: false, follow: false } };
+export const metadata: Metadata = {
+  title: "Your booking",
+  robots: { index: false, follow: false },
+};
 
-export default async function Page({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ t?: string; new?: string }> }) {
+export default async function Page({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ t?: string; new?: string }>;
+}) {
   const { id } = await params;
   const { t, new: isNew } = await searchParams;
   const b = await repo().getBooking(id);
@@ -28,12 +37,16 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         {paid ? (
           <div className="flex items-center gap-3 text-led">
             <CheckCircle2 className="size-7" aria-hidden />
-            <p className="font-display text-xl font-semibold">{isNew ? "Payment received. You’re booked!" : "Booking confirmed"}</p>
+            <p className="font-display text-xl font-semibold">
+              {isNew ? "Payment received. You’re booked!" : "Booking confirmed"}
+            </p>
           </div>
         ) : (
           <div className="flex items-center gap-3 text-ink-muted">
             <Clock className="size-7" aria-hidden />
-            <p className="font-display text-xl font-semibold">Waiting for payment confirmation — refresh in a minute.</p>
+            <p className="font-display text-xl font-semibold">
+              Waiting for payment confirmation - refresh in a minute.
+            </p>
           </div>
         )}
       </div>
@@ -43,9 +56,22 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         <div className="p-6 md:p-8">
           <header className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <Image src={logoLight} alt="Techeve Gaming and Co-working" className="h-10 w-auto print:hidden" sizes="200px" />
-              <Image src={logoDark} alt="" aria-hidden className="hidden h-10 w-auto print:block" sizes="200px" />
-              <p className="mt-2 text-sm text-ink-muted">{fullAddress() || "Jaipur, Rajasthan"}</p>
+              <Image
+                src={logoLight}
+                alt="Techeve Gaming and Co-working"
+                className="h-10 w-auto print:hidden"
+                sizes="200px"
+              />
+              <Image
+                src={logoDark}
+                alt=""
+                aria-hidden
+                className="hidden h-10 w-auto print:block"
+                sizes="200px"
+              />
+              <p className="mt-2 text-sm text-ink-muted">
+                {fullAddress() || "Jaipur, Rajasthan"}
+              </p>
             </div>
             <div className="text-right">
               <p className="text-sm text-ink-muted">Booking ID</p>
@@ -55,7 +81,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
 
           <dl className="mt-8 grid gap-x-8 gap-y-4 sm:grid-cols-2">
             {[
-              ["Space", `${b.serviceName} — ${b.planLabel}`],
+              ["Space", `${b.serviceName} - ${b.planLabel}`],
               ["When", whenText(b)],
               [b.mode === "package" ? "Members" : "Guests", String(b.persons)],
               ["Booked by", `${b.customer.name}`],
@@ -83,21 +109,37 @@ export default async function Page({ params, searchParams }: { params: Promise<{
                 </tr>
               )}
               <tr>
-                <td className="py-3 font-display text-lg font-semibold">{paid ? "Total paid" : "Total due"}</td>
-                <td className="py-3 text-right font-display text-2xl font-bold">{inr(b.amount)}</td>
+                <td className="py-3 font-display text-lg font-semibold">
+                  {paid ? "Total paid" : "Total due"}
+                </td>
+                <td className="py-3 text-right font-display text-2xl font-bold">
+                  {inr(b.amount)}
+                </td>
               </tr>
             </tbody>
           </table>
           <p className="mt-2 text-sm text-ink-muted">
-            {b.razorpay?.paymentId ? `Razorpay payment ${b.razorpay.paymentId}.` : "Payment pending."} Booked on {formatDate(b.createdAt.slice(0, 10))}.
+            {b.razorpay?.paymentId
+              ? `Razorpay payment ${b.razorpay.paymentId}.`
+              : "Payment pending."}{" "}
+            Booked on {formatDate(b.createdAt.slice(0, 10))}.
           </p>
-          {b.customer.notes && <p className="mt-6 rounded-lg bg-white/[0.04] p-4 text-sm">Your note: {b.customer.notes}</p>}
+          {b.customer.notes && (
+            <p className="mt-6 rounded-lg bg-white/[0.04] p-4 text-sm">
+              Your note: {b.customer.notes}
+            </p>
+          )}
         </div>
       </article>
 
       <div className="no-print mt-6 flex flex-wrap gap-3">
         <PrintButton />
-        <a href={site.mapsUrl} target="_blank" rel="noopener" className="btn btn-ghost">
+        <a
+          href={site.mapsUrl}
+          target="_blank"
+          rel="noopener"
+          className="btn btn-ghost"
+        >
           Get directions
         </a>
         <Link href="/" className="btn btn-ghost">
@@ -105,7 +147,8 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         </Link>
       </div>
       <p className="no-print mt-6 text-sm text-ink-muted">
-        A copy of this receipt was sent to {b.customer.email}. Need to reschedule? Reply to that email at least 12 hours before your slot.
+        A copy of this receipt was sent to {b.customer.email}. Need to
+        reschedule? Reply to that email at least 12 hours before your slot.
       </p>
     </section>
   );

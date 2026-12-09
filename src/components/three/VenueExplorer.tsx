@@ -16,7 +16,7 @@ const VenueScene = dynamic(() => import("./VenueScene"), {
 function Poster({ label }: { label?: string }) {
   return (
     <div className="absolute inset-0">
-      <Image src={img.overview} alt="The TGC room in Jaipur seen from the stairs" fill priority placeholder="blur" sizes="100vw" className="object-cover opacity-60" />
+      <Image src={img.overview} alt="The TGC room in Jaipur seen from the stairs" fill priority placeholder="blur" sizes="(min-width: 1280px) 680px, (min-width: 1024px) 52vw, 92vw" className="object-cover opacity-60" />
       {label && <span className="chip absolute bottom-4 left-4 bg-graphite/80">{label}</span>}
     </div>
   );
