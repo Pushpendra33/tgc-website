@@ -22,10 +22,31 @@ export function organizationSchema() {
     "@type": "Organization",
     "@id": `${site.links.techeve}/#organization`,
     name: "Techeve",
+    alternateName: ["TechEve", "Techeve Jaipur", "Techeve Academy", "Techeve Gaming and Coworking", "TGC"],
     url: site.links.techeve,
     logo: `${site.url}/brand/tgc-logo-wordmark-dark.png`,
     email: site.email,
-    sameAs: [site.social.linkedin, site.social.x, site.social.instagramTecheve].filter(Boolean),
+    sameAs: [
+      site.links.academy,
+      site.social.instagram,
+      site.social.instagramTecheve,
+      site.social.linkedin,
+      site.social.x,
+      site.social.youtube,
+    ].filter(Boolean),
+  };
+}
+
+export function websiteSchema() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": id("website"),
+    name: site.name,
+    alternateName: ["TGC", "TGC Jaipur", "Techeve Gaming & Coworking", "Techeve Gaming and Coworking", "Techeve"],
+    url: `${site.url}/`,
+    inLanguage: "en-IN",
+    publisher: { "@id": `${site.links.techeve}/#organization` },
   };
 }
 
@@ -35,9 +56,19 @@ export function localBusinessSchema() {
     "@type": ["LocalBusiness", "EntertainmentBusiness"],
     "@id": id("tgc"),
     name: site.name,
-    alternateName: ["TGC", "TGC Jaipur", "Techeve TGC"],
+    alternateName: [
+      "TGC",
+      "TGC Jaipur",
+      "Techeve",
+      "Techeve TGC",
+      "Techeve Gaming and Coworking",
+      "Techeve Gaming & Co-Working",
+      "Techeve Coworking Jaipur",
+      "Techeve Gaming Zone Jaipur",
+    ],
+    slogan: site.tagline,
     description: site.description,
-    url: site.url,
+    url: `${site.url}/`,
     image: [`${site.url}/images/coworking-long-table.webp`, `${site.url}/images/gaming-table-tennis-group.webp`, `${site.url}/images/meeting-projector.webp`],
     logo: `${site.url}/brand/tgc-logo-full-dark.png`,
     ...(site.phone ? { telephone: site.phone } : {}),
@@ -50,6 +81,15 @@ export function localBusinessSchema() {
     hasMap: site.mapsUrl,
     areaServed: { "@type": "City", name: "Jaipur" },
     parentOrganization: { "@id": `${site.links.techeve}/#organization` },
+    brand: { "@id": `${site.links.techeve}/#organization` },
+    knowsAbout: [
+      "Coworking space in Jaipur",
+      "Gaming zone in Jaipur",
+      "Table tennis in Jaipur",
+      "Podcast and photoshoot studio in Jaipur",
+      "Tech internships and hackathons in Jaipur",
+      "Startup incubation in Jaipur",
+    ],
     openingHoursSpecification: [
       {
         "@type": "OpeningHoursSpecification",

@@ -15,11 +15,13 @@ import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
   ...pageMetadata({
-    title: "TGC Jaipur — Gaming & Coworking Space by Techeve",
+    title: "Techeve Gaming & Coworking (TGC Jaipur) — Work, Play & Create",
     description:
-      "Jaipur's first gaming + coworking space. Affordable coworking from ₹199/hr, table tennis, chess & carrom, podcast studio, projector meeting room, movie nights, parties and internships — under one roof.",
+      "Techeve Gaming & Coworking (TGC) is Jaipur's first gaming + coworking space by Techeve. Affordable coworking from ₹199/hr, table tennis, chess & carrom, podcast studio, projector meeting room, movie nights, parties and internships.",
     path: "",
     keywords: [
+      "Techeve",
+      "Techeve Gaming and Coworking",
       "best affordable coworking space in Jaipur",
       "best gaming place in Jaipur",
       "best internship place in Jaipur",
@@ -28,7 +30,7 @@ export const metadata: Metadata = {
       "podcast studio Jaipur",
     ],
   }),
-  title: { absolute: "TGC Jaipur — Gaming & Coworking Space by Techeve" },
+  title: { absolute: "Techeve Gaming & Coworking (TGC Jaipur) — Work, Play & Create" },
 };
 
 const day = [

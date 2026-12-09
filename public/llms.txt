@@ -1,0 +1,34 @@
+# TGC — Techeve Gaming & Coworking (Jaipur)
+
+> Jaipur's first gaming and coworking space, operated by Techeve (https://www.techeve.in). Work, play and create under one roof.
+
+- Official Website: https://tgc.techeve.in/
+- Parent Organization: https://www.techeve.in/
+- Techeve Academy: https://www.techeve.in/academy
+- Location: Jaipur, Rajasthan, India
+- Timings: Monday–Friday, 9:00 AM – 7:00 PM (Weekends by slot availability)
+- Contact: techevejaipur@gmail.com
+
+## Spaces & Services
+
+- [Home](https://tgc.techeve.in/): Overview of Techeve Gaming & Coworking (TGC Jaipur), interactive 3D venue explorer, daily schedule, and instant slot booking.
+- [Coworking Space in Jaipur](https://tgc.techeve.in/coworking-space-jaipur): Hourly desks from ₹199/hr and monthly coworking plans from ₹3,999/month with AC, high-speed Wi-Fi, chai/coffee, projector access, and gaming breaks.
+- [Gaming Zone in Jaipur](https://tgc.techeve.in/gaming-zone-jaipur): Table tennis, chess, carrom, and board games from ₹99/hr.
+- [Podcast & Photoshoot Studio in Jaipur](https://tgc.techeve.in/podcast-studio-jaipur): Wood-slat backdrop, ring light, and studio setup from ₹799/hr.
+- [Meeting Room in Jaipur](https://tgc.techeve.in/meeting-room-jaipur): 20-person conference table with drop-down projector screen at ₹999/hr.
+- [Private Movie Screening in Jaipur](https://tgc.techeve.in/movie-screening-jaipur): Private projector screenings for groups from ₹99/person.
+- [Party Venue in Jaipur](https://tgc.techeve.in/party-venue-jaipur): Birthday parties, kitty parties, and small get-togethers with games, projector, and food.
+- [Tech Internships in Jaipur](https://tgc.techeve.in/internships-jaipur): Offline & online internships across content, design, and software development in collaboration with Techeve Academy.
+- [Startup Incubation in Jaipur](https://tgc.techeve.in/startup-incubation-jaipur): Workspace, mentorship, and community support for early-stage founders.
+- [Events & Workshops in Jaipur](https://tgc.techeve.in/events-workshops-jaipur): Hackathons, builder meetups, and tech workshops by Techeve.
+- [Pricing](https://tgc.techeve.in/pricing): Full rate card across all TGC spaces.
+- [Book Online](https://tgc.techeve.in/book): Live slot availability and instant online booking via UPI/cards.
+- [Gallery](https://tgc.techeve.in/gallery): Real photos of TGC Jaipur.
+- [FAQ](https://tgc.techeve.in/faq): Frequently asked questions about prices, timings, and bookings.
+- [About TGC](https://tgc.techeve.in/about): Story of Techeve and TGC Jaipur.
+- [Contact & Directions](https://tgc.techeve.in/contact): Location, Google Maps directions, timings, and enquiry form.
+
+## Discovery & Sitemaps
+
+- Sitemap: https://tgc.techeve.in/sitemap.xml
+- Robots: https://tgc.techeve.in/robots.txt

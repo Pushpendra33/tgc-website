@@ -3,9 +3,13 @@ import { site } from "./site";
 
 /** Core local-intent keywords. Each page adds its own on top. */
 export const baseKeywords = [
-  "TGC Jaipur",
+  "Techeve",
+  "TechEve",
   "Techeve Gaming and Coworking",
+  "Techeve Gaming & Coworking",
+  "TGC Jaipur",
   "Techeve Jaipur",
+  "Techeve Academy Jaipur",
   "gaming and coworking space in Jaipur",
   "first gaming coworking space Jaipur",
   "best community in Jaipur",
@@ -20,7 +24,7 @@ export function pageMetadata(opts: {
   keywords?: string[];
   image?: string;
 }): Metadata {
-  const url = `${site.url}${opts.path}`;
+  const url = opts.path === "" ? `${site.url}/` : `${site.url}${opts.path}`;
   const ogImage = opts.image ?? `/api/og?title=${encodeURIComponent(opts.title)}`;
   return {
     title: opts.title,

@@ -9,14 +9,14 @@ import { Header } from "@/components/layout/Header";
 import { WhatsAppButton } from "@/components/ui/WhatsAppButton";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { baseKeywords } from "@/lib/seo";
-import { localBusinessSchema, organizationSchema } from "@/lib/schema";
+import { localBusinessSchema, organizationSchema, websiteSchema } from "@/lib/schema";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: "TGC Jaipur — Gaming & Coworking Space by Techeve",
-    template: "%s | TGC Jaipur",
+    default: "Techeve Gaming & Coworking (TGC Jaipur)",
+    template: "%s | Techeve Gaming & Coworking (TGC)",
   },
   description: site.description,
   applicationName: site.name,
@@ -51,7 +51,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded focus:bg-led focus:px-4 focus:py-2 focus:text-ink-dark">
           Skip to content
         </a>
-        <JsonLd data={[organizationSchema(), localBusinessSchema()]} />
+        <JsonLd data={[organizationSchema(), websiteSchema(), localBusinessSchema()]} />
         <Header />
         <main id="main">{children}</main>
         <Footer />
