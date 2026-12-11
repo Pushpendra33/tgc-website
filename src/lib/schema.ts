@@ -37,6 +37,19 @@ export function organizationSchema() {
   };
 }
 
+const primarySections: { name: string; description: string; path: string }[] = [
+  { name: "Book a Slot", description: "Book coworking desks, gaming, podcast studio or meeting room online.", path: "/book" },
+  { name: "Coworking Space in Jaipur", description: "Affordable AC coworking desks from ₹199/hr and ₹3,999/month.", path: "/coworking-space-jaipur" },
+  { name: "Gaming Zone in Jaipur", description: "Table tennis, chess, carrom and board games from ₹99/hr.", path: "/gaming-zone-jaipur" },
+  { name: "Podcast & Photo Studio", description: "Lit studio set with mics and camera kits from ₹799/hr.", path: "/podcast-studio-jaipur" },
+  { name: "Meeting Room in Jaipur", description: "15–20 seat conference room with drop-down projector screen.", path: "/meeting-room-jaipur" },
+  { name: "Internships in Jaipur", description: "Offline and online tech, design and content internships with Techeve.", path: "/internships-jaipur" },
+  { name: "Events & Workshops", description: "Hackathons, founder meetups and IOCL table tennis trials at TGC.", path: "/events-workshops-jaipur" },
+  { name: "Pricing", description: "Complete rate card for coworking, gaming, studio, meetings and movies.", path: "/pricing" },
+  { name: "Gallery", description: "Real photos and videos inside Techeve Gaming & Coworking Jaipur.", path: "/gallery" },
+  { name: "Contact & Directions", description: "Location, Google Maps pin, 6 am – 11 pm timings and enquiry form.", path: "/contact" },
+];
+
 export function websiteSchema() {
   return {
     "@context": "https://schema.org",
@@ -47,6 +60,28 @@ export function websiteSchema() {
     url: `${site.url}/`,
     inLanguage: "en-IN",
     publisher: { "@id": `${site.links.techeve}/#organization` },
+    hasPart: primarySections.map((s) => ({
+      "@type": "WebPage",
+      name: s.name,
+      description: s.description,
+      url: `${site.url}${s.path}`,
+    })),
+  };
+}
+
+export function siteNavigationSchema() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    "@id": id("navigation"),
+    name: "Techeve Gaming & Coworking Sections",
+    itemListElement: primarySections.map((s, i) => ({
+      "@type": "SiteNavigationElement",
+      position: i + 1,
+      name: s.name,
+      description: s.description,
+      url: `${site.url}${s.path}`,
+    })),
   };
 }
 

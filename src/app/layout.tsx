@@ -10,7 +10,7 @@ import { ScrollToTop } from "@/components/ui/ScrollToTop";
 import { WhatsAppButton } from "@/components/ui/WhatsAppButton";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { baseKeywords } from "@/lib/seo";
-import { localBusinessSchema, organizationSchema, websiteSchema } from "@/lib/schema";
+import { localBusinessSchema, organizationSchema, siteNavigationSchema, websiteSchema } from "@/lib/schema";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -63,7 +63,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded focus:bg-led focus:px-4 focus:py-2 focus:text-ink-dark">
           Skip to content
         </a>
-        <JsonLd data={[organizationSchema(), websiteSchema(), localBusinessSchema()]} />
+        <JsonLd data={[organizationSchema(), websiteSchema(), siteNavigationSchema(), localBusinessSchema()]} />
         <Header />
         <main id="main">{children}</main>
         <Footer />
