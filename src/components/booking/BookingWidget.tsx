@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Loader2, Minus, Plus } from "lucide-react";
 import {
   findPlan,
@@ -144,38 +144,52 @@ export function BookingWidget({ initialPlan }: { initialPlan?: string }) {
 
   const q = quote(plan, { hours, persons, months });
 
-  useEffect(() => {
-    if (plan.mode !== "slot") {
-      setSlots(null);
-      return;
-    }
-    const ctrl = new AbortController();
-    setLoadingSlots(true);
-    setSlotNote(null);
-    fetch(
-      `/api/slots?plan=${plan.id}&date=${date}&hours=${q.hours}&persons=${q.persons}`,
-      { signal: ctrl.signal },
-    )
-      .then((r) => r.json())
-      .then((d) => {
-        setSlots(d.slots ?? []);
-        if (d.closed) setSlotNote(d.reason);
-        else if (d.error) setSlotNote(d.error);
-        setSlot((s) =>
-          s != null && d.slots?.some((x: Slot) => x.hour === s && x.available)
-            ? s
-            : null,
-        );
-      })
-      .catch((e) => {
-        if (e.name !== "AbortError")
-          setSlotNote(
-            "Couldn't load slots. Check your connection and try again.",
+  const [slotError, setSlotError] = useState(false);
+
+  const loadSlots = useCallback(
+    (signal?: AbortSignal) => {
+      if (plan.mode !== "slot") {
+        setSlots(null);
+        setSlotError(false);
+        return;
+      }
+      setLoadingSlots(true);
+      setSlotNote(null);
+      setSlotError(false);
+      fetch(
+        `/api/slots?plan=${plan.id}&date=${date}&hours=${q.hours}&persons=${q.persons}`,
+        { signal },
+      )
+        .then((r) => r.json().then((d) => ({ ok: r.ok, d })))
+        .then(({ ok, d }) => {
+          setSlots(d.slots ?? []);
+          if (!ok) setSlotError(true);
+          if (d.closed) setSlotNote(d.reason);
+          else if (d.error) setSlotNote(d.error);
+          setSlot((s) =>
+            s != null && d.slots?.some((x: Slot) => x.hour === s && x.available)
+              ? s
+              : null,
           );
-      })
-      .finally(() => setLoadingSlots(false));
+        })
+        .catch((e) => {
+          if (e.name !== "AbortError") {
+            setSlotError(true);
+            setSlotNote(
+              "Couldn't load slots. Check your connection and try again.",
+            );
+          }
+        })
+        .finally(() => setLoadingSlots(false));
+    },
+    [plan.id, plan.mode, date, q.hours, q.persons],
+  );
+
+  useEffect(() => {
+    const ctrl = new AbortController();
+    loadSlots(ctrl.signal);
     return () => ctrl.abort();
-  }, [plan.id, plan.mode, date, q.hours, q.persons]);
+  }, [loadSlots]);
 
   const ready =
     form.name.trim().length > 1 &&
@@ -258,13 +272,19 @@ export function BookingWidget({ initialPlan }: { initialPlan?: string }) {
             setPaying(false);
           }
         },
-        modal: { ondismiss: () => setPaying(false) },
+        modal: {
+          ondismiss: () => {
+            setPaying(false);
+            loadSlots();
+          },
+        },
       });
       rzp.on("payment.failed", () => {
         setError(
           "The payment didn't go through. You haven't been charged - try again or use another method.",
         );
         setPaying(false);
+        loadSlots();
       });
       rzp.open();
     } catch (err) {
@@ -444,7 +464,20 @@ export function BookingWidget({ initialPlan }: { initialPlan?: string }) {
                   />
                 )}
               </h3>
-              {slotNote && <p className="text-sm text-led">{slotNote}</p>}
+              {slotNote && (
+                <div className="mt-2 flex flex-wrap items-center gap-3">
+                  <p className="text-sm text-led">{slotNote}</p>
+                  {slotError && (
+                    <button
+                      type="button"
+                      onClick={() => loadSlots()}
+                      className="chip !py-1 text-xs hover:border-led"
+                    >
+                      Retry
+                    </button>
+                  )}
+                </div>
+              )}
               {slots && slots.length > 0 && (
                 <div className="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-5">
                   {slots.map((s) => (
