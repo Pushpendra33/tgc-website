@@ -75,16 +75,22 @@ const g = globalThis as unknown as {
 async function mongoDb(): Promise<Db> {
   const uri = process.env.MONGODB_URI!;
   if (!g.__tgcMongo) {
-    g.__tgcMongo = new MongoClient(uri, { maxPoolSize: 5 }).connect().then(async (client) => {
-      const db = client.db(process.env.MONGODB_DB || "tgc");
-      await Promise.all([
-        db.collection("bookings").createIndex({ id: 1 }, { unique: true }),
-        db.collection("bookings").createIndex({ "claims.resource": 1, date: 1, status: 1 }),
-        db.collection("bookings").createIndex({ "razorpay.orderId": 1 }),
-        db.collection("enquiries").createIndex({ createdAt: -1 }),
-      ]).catch(() => undefined);
-      return client;
-    });
+    g.__tgcMongo = new MongoClient(uri, { maxPoolSize: 5, serverSelectionTimeoutMS: 5000 })
+      .connect()
+      .then(async (client) => {
+        const db = client.db(process.env.MONGODB_DB || "tgc");
+        await Promise.all([
+          db.collection("bookings").createIndex({ id: 1 }, { unique: true }),
+          db.collection("bookings").createIndex({ "claims.resource": 1, date: 1, status: 1 }),
+          db.collection("bookings").createIndex({ "razorpay.orderId": 1 }),
+          db.collection("enquiries").createIndex({ createdAt: -1 }),
+        ]).catch(() => undefined);
+        return client;
+      })
+      .catch((err) => {
+        g.__tgcMongo = undefined;
+        throw err;
+      });
   }
   const client = await g.__tgcMongo;
   return client.db(process.env.MONGODB_DB || "tgc");
