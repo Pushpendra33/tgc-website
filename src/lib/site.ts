@@ -14,15 +14,15 @@ export const site = {
   url: process.env.NEXT_PUBLIC_SITE_URL || "https://tgc.techeve.in",
 
   // ── Contact (fill these) ───────────────────────────────────────────
-  phone: "", // e.g. "+91 98XXXXXXXX"  (used in tel: links + JSON-LD)
-  whatsapp: "", // digits only with country code, e.g. "9198XXXXXXXX"
+  phone: "+91-6376368237", // e.g. "+91 98XXXXXXXX"  (used in tel: links + JSON-LD)
+  whatsapp: "916376368237", // digits only with country code, e.g. "9198XXXXXXXX"
   email: "techevejaipur@gmail.com",
   address: {
-    street: "", // e.g. "Plot 12, 1st floor, XYZ Road"
-    locality: "", // e.g. "Malviya Nagar"
+    street: "11 - A, New Colony 2", // e.g. "Plot 12, 1st floor, XYZ Road"
+    locality: "Shyam Vihar, Malviya nagar", // e.g. "Malviya Nagar"
     city: "Jaipur",
     region: "Rajasthan",
-    postalCode: "", // e.g. "302017"
+    postalCode: "302017", // e.g. "302017"
     country: "IN",
   },
   geo: { lat: 26.9124, lng: 75.7873 }, // replace with the exact pin from Google Maps
@@ -31,7 +31,7 @@ export const site = {
 
   hours: {
     weekdays: { open: "06:00", close: "23:00" },
-    note: "6 am – 11 pm daily. Night bookings also available as per requirement.",
+    note: "6 am – 11 pm daily",
   },
 
   // ── Techeve ecosystem links ────────────────────────────────────────
@@ -46,13 +46,17 @@ export const site = {
     instagramTecheve: "https://www.instagram.com/techevein",
     linkedin: "https://www.linkedin.com/company/techeve",
     x: "https://x.com/techevein",
-    youtube: "",
+    youtube: "https://www.youtube.com/@techevein",
+    reddit:
+      "https://www.reddit.com/user/techevein/?utm_source=share&utm_medium=web3x&utm_name=web3xcss&utm_term=1&utm_content=share_button",
   },
 } as const;
 
 export function fullAddress(): string {
   const a = site.address;
-  return [a.street, a.locality, a.city, a.region, a.postalCode].filter(Boolean).join(", ");
+  return [a.street, a.locality, a.city, a.region, a.postalCode]
+    .filter(Boolean)
+    .join(", ");
 }
 
 export function whatsappLink(text: string): string | null {

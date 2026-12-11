@@ -18,7 +18,7 @@ export function Footer() {
             sizes="224px"
           />
           <p className="mt-4 max-w-xs text-ink-muted">
-            Techeve Gaming &amp; Coworking (TGC) — Jaipur&apos;s first gaming +
+            Techeve Gaming &amp; Coworking (TGC) - Jaipur&apos;s first gaming +
             coworking space. Work, play and create under one roof.
           </p>
           <div className="mt-6 flex flex-wrap gap-2">
@@ -80,6 +80,7 @@ export function Footer() {
         <div>
           <h2 className="font-display text-base text-ink">Visit</h2>
           <address className="mt-4 grid gap-2 not-italic text-ink-muted">
+            <span>Techeve Gaming & Coworking</span>
             <span>
               {address || `${site.address.city}, ${site.address.region}`}
             </span>
@@ -125,6 +126,22 @@ export function Footer() {
               rel="noopener"
             >
               X
+            </a>
+            <a
+              className="hover:text-ink"
+              href={site.social.youtube}
+              target="_blank"
+              rel="noopener"
+            >
+              Youtube
+            </a>
+            <a
+              className="hover:text-ink"
+              href={site.social.reddit}
+              target="_blank"
+              rel="noopener"
+            >
+              Reddit
             </a>
           </div>
         </div>
