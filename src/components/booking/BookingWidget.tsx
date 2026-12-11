@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Loader2, Minus, Plus } from "lucide-react";
 import {
   findPlan,
@@ -128,29 +128,35 @@ export function BookingWidget({ initialPlan }: { initialPlan?: string }) {
   );
   const allowed = (d: string) => !plan.days || plan.days.includes(weekdayOf(d));
 
-  // Reset dependent inputs when the plan changes.
-  useEffect(() => {
-    setHours(plan.fixedHours ?? plan.minHours ?? 1);
+  const selectPlan = (nextPlanId: string) => {
+    const next = findPlan(nextPlanId)?.plan;
+    setPlanId(nextPlanId);
+    if (!next) return;
+    setHours(next.fixedHours ?? next.minHours ?? 1);
     setPersons((p) =>
-      Math.min(plan.maxPersons ?? 20, Math.max(plan.minPersons ?? 1, p)),
+      Math.min(next.maxPersons ?? 20, Math.max(next.minPersons ?? 1, p)),
     );
     setSlot(null);
-    if (!allowed(date)) {
-      const next = days.find(allowed);
-      if (next) setDate(next);
+    const nextAllowed = (d: string) =>
+      !next.days || next.days.includes(weekdayOf(d));
+    if (!nextAllowed(date)) {
+      const first = days.find(nextAllowed);
+      if (first) setDate(first);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [planId]);
+  };
 
   const q = quote(plan, { hours, persons, months });
 
   const [slotError, setSlotError] = useState(false);
+  const slotCtrl = useRef<AbortController | null>(null);
 
   const loadSlots = useCallback(
     (signal?: AbortSignal) => {
       if (plan.mode !== "slot") {
         setSlots(null);
         setSlotError(false);
+        setSlotNote(null);
+        setLoadingSlots(false);
         return;
       }
       setLoadingSlots(true);
@@ -162,6 +168,7 @@ export function BookingWidget({ initialPlan }: { initialPlan?: string }) {
       )
         .then((r) => r.json().then((d) => ({ ok: r.ok, d })))
         .then(({ ok, d }) => {
+          if (signal?.aborted) return;
           setSlots(d.slots ?? []);
           if (!ok) setSlotError(true);
           if (d.closed) setSlotNote(d.reason);
@@ -180,16 +187,34 @@ export function BookingWidget({ initialPlan }: { initialPlan?: string }) {
             );
           }
         })
-        .finally(() => setLoadingSlots(false));
+        .finally(() => {
+          if (!signal?.aborted) setLoadingSlots(false);
+        });
     },
     [plan.id, plan.mode, date, q.hours, q.persons],
   );
 
   useEffect(() => {
-    const ctrl = new AbortController();
-    loadSlots(ctrl.signal);
-    return () => ctrl.abort();
-  }, [loadSlots]);
+    if (plan.mode !== "slot") {
+      setSlots(null);
+      setSlotError(false);
+      setSlotNote(null);
+      setLoadingSlots(false);
+      return;
+    }
+    setLoadingSlots(true);
+    const timer = setTimeout(() => {
+      slotCtrl.current?.abort();
+      const ctrl = new AbortController();
+      slotCtrl.current = ctrl;
+      loadSlots(ctrl.signal);
+    }, 80);
+    return () => {
+      clearTimeout(timer);
+      slotCtrl.current?.abort();
+      slotCtrl.current = null;
+    };
+  }, [plan.mode, loadSlots]);
 
   const ready =
     form.name.trim().length > 1 &&
@@ -316,7 +341,7 @@ export function BookingWidget({ initialPlan }: { initialPlan?: string }) {
                 aria-pressed={s.id === serviceId}
                 onClick={() => {
                   setServiceId(s.id);
-                  setPlanId(s.plans[0].id);
+                  selectPlan(s.plans[0].id);
                 }}
                 className={`chip !px-3 !py-2 text-[0.95rem] ${s.id === serviceId ? "!border-led text-ink" : "text-ink-muted hover:text-ink"}`}
               >
@@ -335,7 +360,7 @@ export function BookingWidget({ initialPlan }: { initialPlan?: string }) {
                   name="plan"
                   value={p.id}
                   checked={p.id === planId}
-                  onChange={() => setPlanId(p.id)}
+                  onChange={() => selectPlan(p.id)}
                   className="sr-only"
                 />
                 <span className="flex items-baseline justify-between gap-3">
