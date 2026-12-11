@@ -75,7 +75,11 @@ const g = globalThis as unknown as {
 async function mongoDb(): Promise<Db> {
   const uri = process.env.MONGODB_URI!;
   if (!g.__tgcMongo) {
-    g.__tgcMongo = new MongoClient(uri, { maxPoolSize: 5, serverSelectionTimeoutMS: 5000 })
+    g.__tgcMongo = new MongoClient(uri, {
+      maxPoolSize: 5,
+      serverSelectionTimeoutMS: 8000,
+      connectTimeoutMS: 8000,
+    })
       .connect()
       .then(async (client) => {
         const db = client.db(process.env.MONGODB_DB || "tgc");
@@ -195,6 +199,15 @@ export function repo(): Repo {
     throw new Error("MONGODB_URI is not set. Add it in Vercel → Project → Settings → Environment Variables.");
   }
   return memoryRepo;
+}
+
+export function classifyDbError(err: unknown): "DB_ENV_MISSING" | "DB_DNS_ERROR" | "DB_AUTH_ERROR" | "DB_TIMEOUT" | "DB_ERROR" {
+  const msg = err instanceof Error ? err.message : String(err);
+  if (msg.includes("MONGODB_URI is not set")) return "DB_ENV_MISSING";
+  if (/ENOTFOUND|querySrv|EAI_AGAIN/i.test(msg)) return "DB_DNS_ERROR";
+  if (/auth|Authentication failed|bad auth/i.test(msg)) return "DB_AUTH_ERROR";
+  if (/timed out|Server selection|ETIMEDOUT|ECONNREFUSED/i.test(msg)) return "DB_TIMEOUT";
+  return "DB_ERROR";
 }
 
 export function newId(prefix: string): string {

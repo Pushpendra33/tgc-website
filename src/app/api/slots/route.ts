@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getSlots, planAllowsDate } from "@/lib/booking";
+import { classifyDbError } from "@/lib/db";
 import { findPlan, planHours, planPersons } from "@/lib/services";
 import { isValidDate } from "@/lib/time";
 
@@ -22,6 +23,9 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ slots, hours, persons });
   } catch (err) {
     console.error("slots", err);
-    return NextResponse.json({ error: "Couldn't load slots. Try again in a moment." }, { status: 500 });
+    return NextResponse.json(
+      { error: "Couldn't load slots. Try again in a moment.", code: classifyDbError(err) },
+      { status: 500 },
+    );
   }
 }
