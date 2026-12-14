@@ -201,12 +201,17 @@ export function repo(): Repo {
   return memoryRepo;
 }
 
+export function safeDbErrorMessage(err: unknown): string {
+  const raw = err instanceof Error ? err.message : String(err);
+  return raw.replace(/mongodb(\+srv)?:\/\/\S+/gi, "mongodb://[redacted]");
+}
+
 export function classifyDbError(err: unknown): "DB_ENV_MISSING" | "DB_DNS_ERROR" | "DB_AUTH_ERROR" | "DB_TIMEOUT" | "DB_ERROR" {
   const msg = err instanceof Error ? err.message : String(err);
   if (msg.includes("MONGODB_URI is not set")) return "DB_ENV_MISSING";
   if (/ENOTFOUND|querySrv|EAI_AGAIN/i.test(msg)) return "DB_DNS_ERROR";
   if (/auth|Authentication failed|bad auth/i.test(msg)) return "DB_AUTH_ERROR";
-  if (/timed out|Server selection|ETIMEDOUT|ECONNREFUSED/i.test(msg)) return "DB_TIMEOUT";
+  if (/timed out|Server selection|ETIMEDOUT|ECONNREFUSED|tlsv1|SSL|ReplicaSetNoPrimary|closed/i.test(msg)) return "DB_TIMEOUT";
   return "DB_ERROR";
 }
 

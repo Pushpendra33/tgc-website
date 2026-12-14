@@ -60,6 +60,7 @@ export function fullAddress(): string {
 }
 
 export function whatsappLink(text: string): string | null {
-  if (!site.whatsapp) return null;
-  return `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(text)}`;
+  const digits = site.whatsapp.replace(/\D/g, "");
+  if (!digits) return null;
+  return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
 }

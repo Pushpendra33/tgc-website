@@ -51,14 +51,18 @@ export function AdminPanel() {
 
   async function load(p = pass) {
     setError(null);
-    const res = await fetch("/api/admin/bookings", { headers: { Authorization: `Bearer ${p}` } });
-    const d = await res.json();
-    if (!res.ok) {
-      setError(d.error || "Couldn't load.");
-      return;
+    try {
+      const res = await fetch("/api/admin/bookings", { headers: { Authorization: `Bearer ${p}` } });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(d.error || `Couldn't load (HTTP ${res.status}).`);
+        return;
+      }
+      sessionStorage.setItem("tgc-admin", p);
+      setData(d);
+    } catch {
+      setError("Network error while loading bookings.");
     }
-    sessionStorage.setItem("tgc-admin", p);
-    setData(d);
   }
 
   useEffect(() => {
