@@ -73,7 +73,8 @@ const g = globalThis as unknown as {
 };
 
 async function mongoDb(): Promise<Db> {
-  const uri = process.env.MONGODB_URI!;
+  const uri = process.env.MONGODB_URI!.trim().replace(/^["']|["']$/g, "");
+  const dbName = (process.env.MONGODB_DB || "tgc").trim().replace(/^["']|["']$/g, "") || "tgc";
   if (!g.__tgcMongo) {
     g.__tgcMongo = new MongoClient(uri, {
       maxPoolSize: 5,
@@ -82,7 +83,7 @@ async function mongoDb(): Promise<Db> {
     })
       .connect()
       .then(async (client) => {
-        const db = client.db(process.env.MONGODB_DB || "tgc");
+        const db = client.db(dbName);
         await Promise.all([
           db.collection("bookings").createIndex({ id: 1 }, { unique: true }),
           db.collection("bookings").createIndex({ "claims.resource": 1, date: 1, status: 1 }),
@@ -97,7 +98,7 @@ async function mongoDb(): Promise<Db> {
       });
   }
   const client = await g.__tgcMongo;
-  return client.db(process.env.MONGODB_DB || "tgc");
+  return client.db(dbName);
 }
 
 const noId = { projection: { _id: 0 } } as const;
@@ -206,11 +207,15 @@ export function safeDbErrorMessage(err: unknown): string {
   return raw.replace(/mongodb(\+srv)?:\/\/\S+/gi, "mongodb://[redacted]");
 }
 
-export function classifyDbError(err: unknown): "DB_ENV_MISSING" | "DB_DNS_ERROR" | "DB_AUTH_ERROR" | "DB_TIMEOUT" | "DB_ERROR" {
+export function classifyDbError(
+  err: unknown,
+): "DB_ENV_MISSING" | "DB_URI_INVALID" | "DB_DNS_ERROR" | "DB_AUTH_ERROR" | "DB_PERMISSION_ERROR" | "DB_TIMEOUT" | "DB_ERROR" {
   const msg = err instanceof Error ? err.message : String(err);
   if (msg.includes("MONGODB_URI is not set")) return "DB_ENV_MISSING";
+  if (/Invalid scheme|MongoParseError|unescaped|Invalid connection string/i.test(msg)) return "DB_URI_INVALID";
   if (/ENOTFOUND|querySrv|EAI_AGAIN/i.test(msg)) return "DB_DNS_ERROR";
   if (/auth|Authentication failed|bad auth/i.test(msg)) return "DB_AUTH_ERROR";
+  if (/not allowed|not authorized|unauthorized/i.test(msg)) return "DB_PERMISSION_ERROR";
   if (/timed out|Server selection|ETIMEDOUT|ECONNREFUSED|tlsv1|SSL|ReplicaSetNoPrimary|closed/i.test(msg)) return "DB_TIMEOUT";
   return "DB_ERROR";
 }
