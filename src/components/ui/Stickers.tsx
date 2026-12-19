@@ -11,11 +11,20 @@ export interface StickerSpec {
   r: number; // rotation deg
 }
 
-/** Laptop-style emoji stickers you can drag around — like the sticker-covered laptops at TGC. */
-export function Stickers({ items, className = "" }: { items: StickerSpec[]; className?: string }) {
+/** Laptop-style emoji stickers you can drag around - like the sticker-covered laptops at TGC. */
+export function Stickers({
+  items,
+  className = "",
+}: {
+  items: StickerSpec[];
+  className?: string;
+}) {
   const bounds = useRef<HTMLDivElement>(null);
   return (
-    <div ref={bounds} className={`pointer-events-none absolute inset-0 ${className}`}>
+    <div
+      ref={bounds}
+      className={`pointer-events-none absolute inset-0 ${className}`}
+    >
       {items.map((s) => (
         <motion.button
           key={s.label}

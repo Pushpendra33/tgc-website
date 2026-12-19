@@ -1,5 +1,5 @@
 /**
- * ONE place for every venue detail. Fill the empty strings before launch —
+ * ONE place for every venue detail. Fill the empty strings before launch -
  * the address + phone feed Google (JSON-LD LocalBusiness), the footer,
  * the contact page and every booking confirmation email / WhatsApp.
  * Empty fields are simply hidden, never shown as placeholders.
@@ -10,7 +10,7 @@ export const site = {
   legalName: "Techeve",
   tagline: "Work, play and create under one roof",
   description:
-    "Jaipur's first gaming + coworking space by Techeve. Affordable coworking from ₹199/hour, table tennis, chess and carrom, a podcast & photoshoot studio, a projector meeting room, movie screenings, party bookings, internships and startup incubation — all under one roof.",
+    "Jaipur's first gaming + coworking space by Techeve. Affordable coworking from ₹199/hour, table tennis, chess and carrom, a podcast & photoshoot studio, a projector meeting room, movie screenings, party bookings, internships and startup incubation - all under one roof.",
   url: process.env.NEXT_PUBLIC_SITE_URL || "https://tgc.techeve.in",
 
   // ── Contact (fill these) ───────────────────────────────────────────

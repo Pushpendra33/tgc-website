@@ -10,7 +10,7 @@
  *  - desks:  fold-down coworking desks on the east + west walls (shared seats)
  *  - centre: the table tennis table in the middle (shared by players, or taken
  *            whole when it's covered with the mat as a conference table)
- *  - screen: the north wall — podcast set + drop-down projector screen
+ *  - screen: the north wall - podcast set + drop-down projector screen
  */
 export type Resource = "desks" | "centre" | "screen";
 
@@ -102,7 +102,14 @@ export const services: Service[] = [
         minPersons: 1,
         maxPersons: 10,
         days: WEEKDAYS,
-        includes: ["High-speed Wi-Fi", "AC seating", "Common gaming area access", "Chai or coffee as needed", "Hot & cold water dispenser", "Water bottles"],
+        includes: [
+          "High-speed Wi-Fi",
+          "AC seating",
+          "Common gaming area access",
+          "Chai or coffee as needed",
+          "Hot & cold water dispenser",
+          "Water bottles",
+        ],
       },
       {
         id: "cowork-monthly",
@@ -113,7 +120,13 @@ export const services: Service[] = [
         claims: [DESKS],
         minPersons: 1,
         maxPersons: 10,
-        includes: ["5-day working week", "Up to 7–8 hrs a day (6 am – 11 pm)", "Wi-Fi, AC, water", "Common gaming area access", "Projector for meetings"],
+        includes: [
+          "5-day working week",
+          "Up to 7–8 hrs a day (6 am – 11 pm)",
+          "Wi-Fi, AC, water",
+          "Common gaming area access",
+          "Projector for meetings",
+        ],
       },
       {
         id: "cowork-monthly-chai",
@@ -148,7 +161,8 @@ export const services: Service[] = [
     id: "gaming",
     name: "Gaming zone",
     slug: "/gaming-zone-jaipur",
-    short: "Table tennis in the middle of the room, plus chess, carrom, UNO and board games.",
+    short:
+      "Table tennis in the middle of the room, plus chess, carrom, UNO and board games.",
     emoji: "🏓",
     plans: [
       {
@@ -162,7 +176,13 @@ export const services: Service[] = [
         maxHours: 4,
         minPersons: 1,
         maxPersons: 12,
-        includes: ["Table tennis", "Chess", "Carrom", "UNO & card games", "Board games"],
+        includes: [
+          "Table tennis",
+          "Chess",
+          "Carrom",
+          "UNO & card games",
+          "Board games",
+        ],
       },
       {
         id: "gaming-monthly",
@@ -173,7 +193,12 @@ export const services: Service[] = [
         claims: [CENTRE_SHARED],
         minPersons: 1,
         maxPersons: 6,
-        includes: ["1 hour a day", "6 days a week", "Slots as per availability", "All offline games"],
+        includes: [
+          "1 hour a day",
+          "6 days a week",
+          "Slots as per availability",
+          "All offline games",
+        ],
       },
     ],
   },
@@ -181,7 +206,8 @@ export const services: Service[] = [
     id: "studio",
     name: "Podcast & photo studio",
     slug: "/podcast-studio-jaipur",
-    short: "The wood-slat wall becomes a lit set for podcasts, reels and photoshoots.",
+    short:
+      "The wood-slat wall becomes a lit set for podcasts, reels and photoshoots.",
     emoji: "🎙️",
     plans: [
       {
@@ -194,7 +220,12 @@ export const services: Service[] = [
         minHours: 1,
         maxHours: 6,
         maxPersons: 6,
-        includes: ["Lit set on the wood-slat wall", "Air-conditioned", "Corporate-look chairs, arranged to your setup", "Bring your own mic & camera"],
+        includes: [
+          "Lit set on the wood-slat wall",
+          "Air-conditioned",
+          "Corporate-look chairs, arranged to your setup",
+          "Bring your own mic & camera",
+        ],
       },
       {
         id: "studio-iphone",
@@ -206,7 +237,12 @@ export const services: Service[] = [
         minHours: 1,
         maxHours: 6,
         maxPersons: 6,
-        includes: ["Everything in Studio only", "2 Hollyland wireless mics", "1 iPhone camera setup", "Raw footage handed over"],
+        includes: [
+          "Everything in Studio only",
+          "2 Hollyland wireless mics",
+          "1 iPhone camera setup",
+          "Raw footage handed over",
+        ],
       },
       {
         id: "studio-pro",
@@ -218,7 +254,12 @@ export const services: Service[] = [
         minHours: 1,
         maxHours: 6,
         maxPersons: 6,
-        includes: ["Everything in Studio only", "1 professional camera + 1 iPhone", "2 Hollyland wireless mics", "Raw footage handed over"],
+        includes: [
+          "Everything in Studio only",
+          "1 professional camera + 1 iPhone",
+          "2 Hollyland wireless mics",
+          "Raw footage handed over",
+        ],
       },
     ],
   },
@@ -226,7 +267,8 @@ export const services: Service[] = [
     id: "meeting",
     name: "Meeting room",
     slug: "/meeting-room-jaipur",
-    short: "The TT table becomes a conference table for 15–20, with the projector screen down.",
+    short:
+      "The TT table becomes a conference table for 15–20, with the projector screen down.",
     emoji: "📽️",
     plans: [
       {
@@ -239,7 +281,12 @@ export const services: Service[] = [
         minHours: 1,
         maxHours: 5,
         maxPersons: 20,
-        includes: ["Drop-down projector screen", "TT table converts to a conference table", "Chairs for 15–20", "Wi-Fi, AC, water"],
+        includes: [
+          "Drop-down projector screen",
+          "TT table converts to a conference table",
+          "Chairs for 15–20",
+          "Wi-Fi, AC, water",
+        ],
       },
       {
         id: "meeting-6h",
@@ -251,7 +298,12 @@ export const services: Service[] = [
         fixedHours: 6,
         minPersons: 10,
         maxPersons: 20,
-        includes: ["6 hours of the room", "For 10–20 people", "Projector + screen", "Wi-Fi, AC, water"],
+        includes: [
+          "6 hours of the room",
+          "For 10–20 people",
+          "Projector + screen",
+          "Wi-Fi, AC, water",
+        ],
       },
     ],
   },
@@ -275,7 +327,12 @@ export const services: Service[] = [
         open: 6,
         close: 23,
         groupPrice: { minPersons: 10, price: 99 },
-        includes: ["Any movie from your streaming platform", "Projector + sound", "The whole room for your group, AC", "Up to 3 hours"],
+        includes: [
+          "Any movie from your streaming platform",
+          "Projector + sound",
+          "The whole room for your group, AC",
+          "Up to 3 hours",
+        ],
         note: "₹99 per person for groups of 10 or more, ₹199 per person below 10.",
       },
     ],
@@ -284,7 +341,8 @@ export const services: Service[] = [
     id: "startup",
     name: "Startup incubation",
     slug: "/startup-incubation-jaipur",
-    short: "Space + mentorship for Techeve-partnered startups to demo and build.",
+    short:
+      "Space + mentorship for Techeve-partnered startups to demo and build.",
     emoji: "🚀",
     plans: [
       {
@@ -297,7 +355,11 @@ export const services: Service[] = [
         fixedHours: 3,
         minPersons: 1,
         maxPersons: 15,
-        includes: ["Space for your team to work or demo", "Mentorship from the Techeve network", "Showcase to the TGC community"],
+        includes: [
+          "Space for your team to work or demo",
+          "Mentorship from the Techeve network",
+          "Showcase to the TGC community",
+        ],
         note: "For startups collaborating with Techeve. Longer terms are discussed on a call.",
       },
     ],
@@ -306,7 +368,9 @@ export const services: Service[] = [
 
 export const allPlans: Plan[] = services.flatMap((s) => s.plans);
 
-export function findPlan(planId: string): { service: Service; plan: Plan } | null {
+export function findPlan(
+  planId: string,
+): { service: Service; plan: Plan } | null {
   for (const service of services) {
     const plan = service.plans.find((p) => p.id === planId);
     if (plan) return { service, plan };
@@ -332,7 +396,8 @@ export function planPersons(plan: Plan, persons?: number): number {
 }
 
 export function perPersonPrice(plan: Plan, persons: number): number {
-  if (plan.groupPrice && persons >= plan.groupPrice.minPersons) return plan.groupPrice.price;
+  if (plan.groupPrice && persons >= plan.groupPrice.minPersons)
+    return plan.groupPrice.price;
   return plan.price;
 }
 
@@ -349,7 +414,10 @@ export interface Quote {
 /** GST as a percentage. Set NEXT_PUBLIC_GST_PERCENT=18 if you charge GST on top. 0 = prices are final. */
 export const GST_PERCENT = Number(process.env.NEXT_PUBLIC_GST_PERCENT || 0);
 
-export function quote(plan: Plan, input: { hours?: number; persons?: number; months?: number }): Quote {
+export function quote(
+  plan: Plan,
+  input: { hours?: number; persons?: number; months?: number },
+): Quote {
   const hours = planHours(plan, input.hours);
   const persons = planPersons(plan, input.persons);
   const months = Math.max(1, Math.min(12, Math.round(input.months ?? 1)));
@@ -384,7 +452,15 @@ export function quote(plan: Plan, input: { hours?: number; persons?: number; mon
       break;
   }
   const tax = Math.round((subtotal * GST_PERCENT) / 100);
-  return { hours, persons, unitPrice, lineLabel, subtotal, tax, total: subtotal + tax };
+  return {
+    hours,
+    persons,
+    unitPrice,
+    lineLabel,
+    subtotal,
+    tax,
+    total: subtotal + tax,
+  };
 }
 
 export function unitLabel(plan: Plan): string {

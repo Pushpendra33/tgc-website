@@ -19,7 +19,10 @@ const Body = z.object({
   customer: z.object({
     name: z.string().trim().min(2, "Enter your name.").max(80),
     email: z.string().trim().email("Enter a valid email."),
-    phone: z.string().trim().regex(/^[+\d][\d\s-]{9,15}$/, "Enter a valid mobile number."),
+    phone: z
+      .string()
+      .trim()
+      .regex(/^[+\d][\d\s-]{9,15}$/, "Enter a valid mobile number."),
     organisation: z.string().trim().max(120).optional(),
     notes: z.string().trim().max(500).optional(),
   }),
@@ -28,30 +31,61 @@ const Body = z.object({
 export async function POST(req: Request) {
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) {
-    return NextResponse.json({ error: parsed.error.issues[0]?.message || "Check the form and try again." }, { status: 400 });
+    return NextResponse.json(
+      {
+        error:
+          parsed.error.issues[0]?.message || "Check the form and try again.",
+      },
+      { status: 400 },
+    );
   }
   const input = parsed.data;
   const found = findPlan(input.planId);
-  if (!found) return NextResponse.json({ error: "That plan no longer exists." }, { status: 400 });
+  if (!found)
+    return NextResponse.json(
+      { error: "That plan no longer exists." },
+      { status: 400 },
+    );
   const { service, plan } = found;
 
   if (!razorpayConfigured() && !demoPayments()) {
-    return NextResponse.json({ error: "Online payments aren't switched on yet. Please call or WhatsApp us to book." }, { status: 503 });
+    return NextResponse.json(
+      {
+        error:
+          "Online payments aren't switched on yet. Please call or WhatsApp us to book.",
+      },
+      { status: 503 },
+    );
   }
 
   const today = istNow().date;
   if (input.date < today || input.date > addDays(today, 90)) {
-    return NextResponse.json({ error: "Bookings open up to 90 days ahead." }, { status: 400 });
+    return NextResponse.json(
+      { error: "Bookings open up to 90 days ahead." },
+      { status: 400 },
+    );
   }
   if (!planAllowsDate(plan, input.date)) {
-    return NextResponse.json({ error: "This plan isn't available on that day." }, { status: 400 });
+    return NextResponse.json(
+      { error: "This plan isn't available on that day." },
+      { status: 400 },
+    );
   }
 
   const q = quote(plan, input);
   if (plan.mode === "slot") {
-    if (input.startHour == null) return NextResponse.json({ error: "Pick a start time." }, { status: 400 });
-    if (!(await isSlotFree(plan, input.date, input.startHour, q.hours, q.persons))) {
-      return NextResponse.json({ error: "Someone just took that slot. Pick another time." }, { status: 409 });
+    if (input.startHour == null)
+      return NextResponse.json(
+        { error: "Pick a start time." },
+        { status: 400 },
+      );
+    if (
+      !(await isSlotFree(plan, input.date, input.startHour, q.hours, q.persons))
+    ) {
+      return NextResponse.json(
+        { error: "Someone just took that slot. Pick another time." },
+        { status: 409 },
+      );
     }
   }
 
@@ -69,7 +103,8 @@ export async function POST(req: Request) {
     startHour: plan.mode === "slot" ? input.startHour! : null,
     hours: q.hours,
     persons: q.persons,
-    months: plan.unit === "per_person_month" ? Math.max(1, input.months ?? 1) : 1,
+    months:
+      plan.unit === "per_person_month" ? Math.max(1, input.months ?? 1) : 1,
     lineLabel: q.lineLabel,
     subtotal: q.subtotal,
     tax: q.tax,
@@ -86,16 +121,24 @@ export async function POST(req: Request) {
     await r.insertBooking(booking);
     if (!(await stillFits(booking))) {
       await r.updateBooking(booking.id, { status: "expired" });
-      return NextResponse.json({ error: "Someone just took that slot. Pick another time." }, { status: 409 });
+      return NextResponse.json(
+        { error: "Someone just took that slot. Pick another time." },
+        { status: 409 },
+      );
     }
 
     if (demoPayments()) {
-      return NextResponse.json({ bookingId: booking.id, token: booking.accessToken, amount: booking.amount, demo: true });
+      return NextResponse.json({
+        bookingId: booking.id,
+        token: booking.accessToken,
+        amount: booking.amount,
+        demo: true,
+      });
     }
 
     const order = await createOrder(booking.amount, booking.id, {
       booking_id: booking.id,
-      service: `${service.name} — ${plan.label}`,
+      service: `${service.name} - ${plan.label}`,
       date: booking.date,
     });
     await r.updateBooking(booking.id, { razorpay: { orderId: order.id } });
@@ -108,6 +151,12 @@ export async function POST(req: Request) {
     });
   } catch (err) {
     console.error("create booking", err);
-    return NextResponse.json({ error: "We couldn't start the payment. Try again, or WhatsApp us to book." }, { status: 500 });
+    return NextResponse.json(
+      {
+        error:
+          "We couldn't start the payment. Try again, or WhatsApp us to book.",
+      },
+      { status: 500 },
+    );
   }
 }

@@ -47,10 +47,13 @@ export default async function Page({
             <div className="flex items-center gap-3">
               <AlertTriangle className="size-7" aria-hidden />
               <p className="font-display text-xl font-semibold">
-                Payment failed — this slot was not reserved.
+                Payment failed - this slot was not reserved.
               </p>
             </div>
-            <Link href={`/book?plan=${b.planId}`} className="btn btn-led !py-2 text-sm">
+            <Link
+              href={`/book?plan=${b.planId}`}
+              className="btn btn-led !py-2 text-sm"
+            >
               Try booking again
             </Link>
           </div>

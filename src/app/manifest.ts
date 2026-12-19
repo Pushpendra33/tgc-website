@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "TGC — Techeve Gaming & Coworking",
+    name: "TGC - Techeve Gaming & Coworking",
     short_name: "TGC Jaipur",
     description: "Jaipur's first gaming + coworking space.",
     start_url: "/",

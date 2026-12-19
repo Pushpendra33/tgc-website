@@ -8,7 +8,9 @@ function postalAddress() {
   const a = site.address;
   return {
     "@type": "PostalAddress",
-    ...(a.street ? { streetAddress: [a.street, a.locality].filter(Boolean).join(", ") } : {}),
+    ...(a.street
+      ? { streetAddress: [a.street, a.locality].filter(Boolean).join(", ") }
+      : {}),
     addressLocality: a.city,
     addressRegion: a.region,
     ...(a.postalCode ? { postalCode: a.postalCode } : {}),
@@ -22,7 +24,13 @@ export function organizationSchema() {
     "@type": "Organization",
     "@id": `${site.links.techeve}/#organization`,
     name: "Techeve",
-    alternateName: ["TechEve", "Techeve Jaipur", "Techeve Academy", "Techeve Gaming and Coworking", "TGC"],
+    alternateName: [
+      "TechEve",
+      "Techeve Jaipur",
+      "Techeve Academy",
+      "Techeve Gaming and Coworking",
+      "TGC",
+    ],
     url: site.links.techeve,
     logo: `${site.url}/brand/tgc-logo-wordmark-dark.png`,
     email: site.email,
@@ -38,16 +46,62 @@ export function organizationSchema() {
 }
 
 const primarySections: { name: string; description: string; path: string }[] = [
-  { name: "Book a Slot", description: "Book coworking desks, gaming, podcast studio or meeting room online.", path: "/book" },
-  { name: "Coworking Space in Jaipur", description: "Affordable AC coworking desks from ₹199/hr and ₹3,999/month.", path: "/coworking-space-jaipur" },
-  { name: "Gaming Zone in Jaipur", description: "Table tennis, chess, carrom and board games from ₹99/hr.", path: "/gaming-zone-jaipur" },
-  { name: "Podcast & Photo Studio", description: "Lit studio set with mics and camera kits from ₹799/hr.", path: "/podcast-studio-jaipur" },
-  { name: "Meeting Room in Jaipur", description: "15–20 seat conference room with drop-down projector screen.", path: "/meeting-room-jaipur" },
-  { name: "Internships in Jaipur", description: "Offline and online tech, design and content internships with Techeve.", path: "/internships-jaipur" },
-  { name: "Events & Workshops", description: "Hackathons, founder meetups and IOCL table tennis trials at TGC.", path: "/events-workshops-jaipur" },
-  { name: "Pricing", description: "Complete rate card for coworking, gaming, studio, meetings and movies.", path: "/pricing" },
-  { name: "Gallery", description: "Real photos and videos inside Techeve Gaming & Coworking Jaipur.", path: "/gallery" },
-  { name: "Contact & Directions", description: "Location, Google Maps pin, 6 am – 11 pm timings and enquiry form.", path: "/contact" },
+  {
+    name: "Book a Slot",
+    description:
+      "Book coworking desks, gaming, podcast studio or meeting room online.",
+    path: "/book",
+  },
+  {
+    name: "Coworking Space in Jaipur",
+    description: "Affordable AC coworking desks from ₹199/hr and ₹3,999/month.",
+    path: "/coworking-space-jaipur",
+  },
+  {
+    name: "Gaming Zone in Jaipur",
+    description: "Table tennis, chess, carrom and board games from ₹99/hr.",
+    path: "/gaming-zone-jaipur",
+  },
+  {
+    name: "Podcast & Photo Studio",
+    description: "Lit studio set with mics and camera kits from ₹799/hr.",
+    path: "/podcast-studio-jaipur",
+  },
+  {
+    name: "Meeting Room in Jaipur",
+    description: "15–20 seat conference room with drop-down projector screen.",
+    path: "/meeting-room-jaipur",
+  },
+  {
+    name: "Internships in Jaipur",
+    description:
+      "Offline and online tech, design and content internships with Techeve.",
+    path: "/internships-jaipur",
+  },
+  {
+    name: "Events & Workshops",
+    description:
+      "Hackathons, founder meetups and IOCL table tennis trials at TGC.",
+    path: "/events-workshops-jaipur",
+  },
+  {
+    name: "Pricing",
+    description:
+      "Complete rate card for coworking, gaming, studio, meetings and movies.",
+    path: "/pricing",
+  },
+  {
+    name: "Gallery",
+    description:
+      "Real photos and videos inside Techeve Gaming & Coworking Jaipur.",
+    path: "/gallery",
+  },
+  {
+    name: "Contact & Directions",
+    description:
+      "Location, Google Maps pin, 6 am – 11 pm timings and enquiry form.",
+    path: "/contact",
+  },
 ];
 
 export function websiteSchema() {
@@ -56,7 +110,13 @@ export function websiteSchema() {
     "@type": "WebSite",
     "@id": id("website"),
     name: site.name,
-    alternateName: ["TGC", "TGC Jaipur", "Techeve Gaming & Coworking", "Techeve Gaming and Coworking", "Techeve"],
+    alternateName: [
+      "TGC",
+      "TGC Jaipur",
+      "Techeve Gaming & Coworking",
+      "Techeve Gaming and Coworking",
+      "Techeve",
+    ],
     url: `${site.url}/`,
     inLanguage: "en-IN",
     publisher: { "@id": `${site.links.techeve}/#organization` },
@@ -104,7 +164,11 @@ export function localBusinessSchema() {
     slogan: site.tagline,
     description: site.description,
     url: `${site.url}/`,
-    image: [`${site.url}/images/coworking-long-table.webp`, `${site.url}/images/gaming-table-tennis-group.webp`, `${site.url}/images/meeting-projector.webp`],
+    image: [
+      `${site.url}/images/coworking-long-table.webp`,
+      `${site.url}/images/gaming-table-tennis-group.webp`,
+      `${site.url}/images/meeting-projector.webp`,
+    ],
     logo: `${site.url}/brand/tgc-logo-full-dark.png`,
     ...(site.phone ? { telephone: site.phone } : {}),
     email: site.email,
@@ -112,7 +176,11 @@ export function localBusinessSchema() {
     currenciesAccepted: "INR",
     paymentAccepted: "UPI, Credit Card, Debit Card, Net Banking, Cash",
     address: postalAddress(),
-    geo: { "@type": "GeoCoordinates", latitude: site.geo.lat, longitude: site.geo.lng },
+    geo: {
+      "@type": "GeoCoordinates",
+      latitude: site.geo.lat,
+      longitude: site.geo.lng,
+    },
     hasMap: site.mapsUrl,
     areaServed: { "@type": "City", name: "Jaipur" },
     parentOrganization: { "@id": `${site.links.techeve}/#organization` },
@@ -128,16 +196,41 @@ export function localBusinessSchema() {
     openingHoursSpecification: [
       {
         "@type": "OpeningHoursSpecification",
-        dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+        dayOfWeek: [
+          "Monday",
+          "Tuesday",
+          "Wednesday",
+          "Thursday",
+          "Friday",
+          "Saturday",
+          "Sunday",
+        ],
         opens: site.hours.weekdays.open,
         closes: site.hours.weekdays.close,
       },
     ],
     amenityFeature: [
-      "Free Wi-Fi", "Air conditioning", "Projector", "Table tennis", "Chess", "Carrom", "Board games",
-      "Podcast set", "Kitchen", "Washroom", "Hot and cold water dispenser", "Conference table for 20", "Drop-down projector screen",
-    ].map((name) => ({ "@type": "LocationFeatureSpecification", name, value: true })),
-    sameAs: [site.social.instagram, site.social.linkedin, site.social.x].filter(Boolean),
+      "Free Wi-Fi",
+      "Air conditioning",
+      "Projector",
+      "Table tennis",
+      "Chess",
+      "Carrom",
+      "Board games",
+      "Podcast set",
+      "Kitchen",
+      "Washroom",
+      "Hot and cold water dispenser",
+      "Conference table for 20",
+      "Drop-down projector screen",
+    ].map((name) => ({
+      "@type": "LocationFeatureSpecification",
+      name,
+      value: true,
+    })),
+    sameAs: [site.social.instagram, site.social.linkedin, site.social.x].filter(
+      Boolean,
+    ),
     hasOfferCatalog: {
       "@type": "OfferCatalog",
       name: "Spaces at TGC",
@@ -146,7 +239,7 @@ export function localBusinessSchema() {
         name: s.name,
         itemListElement: s.plans.map((p) => ({
           "@type": "Offer",
-          name: `${s.name} — ${p.label}`,
+          name: `${s.name} - ${p.label}`,
           price: p.price,
           priceCurrency: "INR",
           description: `${unitLabel(p)}. ${p.includes.join(", ")}`,

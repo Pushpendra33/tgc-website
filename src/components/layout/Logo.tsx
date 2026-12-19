@@ -3,7 +3,7 @@ import Link from "next/link";
 import wordmarkLight from "../../../public/brand/tgc-logo-wordmark-light.png";
 import wordmarkDark from "../../../public/brand/tgc-logo-wordmark-dark.png";
 
-/** Official TGC logo (Techeve — Gaming and Co-working). `tone` = the background it sits on. */
+/** Official TGC logo (Techeve - Gaming and Co-working). `tone` = the background it sits on. */
 export function Logo({
   tone = "dark",
   className = "h-9 w-auto sm:h-10",

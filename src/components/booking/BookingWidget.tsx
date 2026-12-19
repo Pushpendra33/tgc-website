@@ -305,7 +305,9 @@ export function BookingWidget({ initialPlan }: { initialPlan?: string }) {
         },
       });
       rzp.on("payment.failed", (resp: unknown) => {
-        const reason = (resp as { error?: { description?: string } } | undefined)?.error?.description;
+        const reason = (
+          resp as { error?: { description?: string } } | undefined
+        )?.error?.description;
         setError(
           reason
             ? `Payment failed: ${reason}. You haven't been charged - try again or use another method.`
@@ -343,7 +345,7 @@ export function BookingWidget({ initialPlan }: { initialPlan?: string }) {
       className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start"
     >
       <div className="grid min-w-0 gap-8">
-        {/* 1 — space */}
+        {/* 1 - space */}
         <fieldset className="panel p-5 md:p-7">
           <legend className="sr-only">Space</legend>
           <h2 className="t-h3">Which space?</h2>
@@ -394,7 +396,7 @@ export function BookingWidget({ initialPlan }: { initialPlan?: string }) {
           )}
         </fieldset>
 
-        {/* 2 — when */}
+        {/* 2 - when */}
         <fieldset className="panel min-w-0 p-5 md:p-7">
           <legend className="sr-only">Date and time</legend>
           <h2 className="t-h3">
@@ -549,7 +551,7 @@ export function BookingWidget({ initialPlan }: { initialPlan?: string }) {
           )}
         </fieldset>
 
-        {/* 3 — details */}
+        {/* 3 - details */}
         <fieldset className="panel p-5 md:p-7">
           <legend className="sr-only">Your details</legend>
           <h2 className="t-h3">Your details</h2>

@@ -4,7 +4,13 @@ import { formatDate, formatRange } from "../time";
 import { inr } from "../services";
 
 const esc = (s: string) =>
-  s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+  s.replace(
+    /[&<>"']/g,
+    (c) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
+        c
+      ]!,
+  );
 
 export function whenText(b: Booking): string {
   if (b.mode === "package") return `Starts ${formatDate(b.date)}`;
@@ -36,7 +42,9 @@ function supportLinksHtml(): string {
   const wa = whatsappLink("Hi TGC! I need help with my booking.");
   return [
     `<a href="${site.mapsUrl}" style="color:#1596bb">Open in Google Maps</a>`,
-    site.phone ? `Call us: <a href="tel:${site.phone}" style="color:#1596bb">${esc(site.phone)}</a>` : "",
+    site.phone
+      ? `Call us: <a href="tel:${site.phone}" style="color:#1596bb">${esc(site.phone)}</a>`
+      : "",
     wa ? `<a href="${wa}" style="color:#1596bb">Message on WhatsApp</a>` : "",
   ]
     .filter(Boolean)
@@ -53,7 +61,7 @@ export function bookingEmail(b: Booking) {
   const subject = `Booking confirmed · ${b.serviceName} · ${b.id}`;
   const rows: [string, string][] = [
     ["Booking ID", b.id],
-    ["Space", `${b.serviceName} — ${b.planLabel}`],
+    ["Space", `${b.serviceName} - ${b.planLabel}`],
     ["When", whenText(b)],
     [b.mode === "package" ? "Members" : "Guests", String(b.persons)],
     ["Name", b.customer.name],
@@ -72,19 +80,19 @@ export function bookingEmail(b: Booking) {
   ${billRows.map(([k, v]) => `<tr><td style="padding:10px 12px">${esc(k)}</td><td align="right" style="padding:10px 12px">${v}</td></tr>`).join("")}
   <tr><td style="padding:12px;font-weight:700;border-top:2px solid #17181b">Total paid</td><td align="right" style="padding:12px;font-weight:700;border-top:2px solid #17181b">${inr(b.amount)}</td></tr>
   </table>
-  <p style="font-size:12px;color:#888;margin:8px 0 0">Payment ID: ${esc(b.razorpay?.paymentId || "—")} · Paid via Razorpay</p>
+  <p style="font-size:12px;color:#888;margin:8px 0 0">Payment ID: ${esc(b.razorpay?.paymentId || "-")} · Paid via Razorpay</p>
   <h2 style="font-size:16px;margin:26px 0 8px">Getting here</h2>
   <p style="margin:0;font-size:14px;line-height:1.6">${esc(locationText())}<br/>${supportLinksHtml()}</p>
   <p style="margin:24px 0 0"><a href="${receiptUrl(b)}" style="display:inline-block;background:#24d2f8;color:#1c1d21;text-decoration:none;padding:12px 20px;border-radius:8px;font-weight:700">View or download receipt</a></p>
   <p style="font-size:12px;color:#888;margin:24px 0 0;line-height:1.6">Need to reschedule? Reply to this email or message us at least 12 hours before your slot. Calendar invite attached.</p>`,
   );
 
-  const text = `Booking confirmed — ${b.id}
+  const text = `Booking confirmed - ${b.id}
 ${b.serviceName} (${b.planLabel})
 ${whenText(b)}
 Guests: ${b.persons}
 Total paid: ${inr(b.amount)} (Razorpay ${b.razorpay?.paymentId || ""})
-Location: ${locationText()} — ${site.mapsUrl}
+Location: ${locationText()} - ${site.mapsUrl}
 Receipt: ${receiptUrl(b)}`;
   return { subject, html, text };
 }
@@ -94,7 +102,7 @@ export function bookingFailedEmail(b: Booking, reason?: string) {
   const retryUrl = `${site.url}/book?plan=${encodeURIComponent(b.planId)}`;
   const rows: [string, string][] = [
     ["Booking ID", b.id],
-    ["Space", `${b.serviceName} — ${b.planLabel}`],
+    ["Space", `${b.serviceName} - ${b.planLabel}`],
     ["Attempted slot", whenText(b)],
     ["Amount", inr(b.amount)],
     ...(reason ? [["Reason", reason] as [string, string]] : []),
@@ -111,7 +119,7 @@ export function bookingFailedEmail(b: Booking, reason?: string) {
   <p style="margin:0;font-size:14px;line-height:1.6">${supportLinksHtml()}</p>`,
   );
 
-  const text = `Payment failed — ${b.id}
+  const text = `Payment failed - ${b.id}
 ${b.serviceName} (${b.planLabel})
 Attempted slot: ${whenText(b)}
 Amount: ${inr(b.amount)}
@@ -125,7 +133,7 @@ export function adminFailedBookingEmail(b: Booking, reason?: string) {
     subject: `🔴 Payment failed ${b.id} · ${b.serviceName} · ${inr(b.amount)}`,
     text: `Payment failed
 ID: ${b.id}
-${b.serviceName} — ${b.planLabel}
+${b.serviceName} - ${b.planLabel}
 ${whenText(b)}
 Guests: ${b.persons}
 Customer: ${b.customer.name} | ${b.customer.phone} | ${b.customer.email}
@@ -139,7 +147,7 @@ export function adminBookingEmail(b: Booking) {
     subject: `🟢 New booking ${b.id} · ${b.serviceName} · ${inr(b.amount)}`,
     text: `New paid booking
 ID: ${b.id}
-${b.serviceName} — ${b.planLabel}
+${b.serviceName} - ${b.planLabel}
 ${whenText(b)}
 Guests: ${b.persons}
 Customer: ${b.customer.name} | ${b.customer.phone} | ${b.customer.email}
@@ -159,7 +167,9 @@ Phone: ${e.phone}
 Email: ${e.email}
 Date: ${e.date || "-"}
 Guests: ${e.guests ?? "-"}
-${Object.entries(e.meta || {}).map(([k, v]) => `${k}: ${v}`).join("\n")}
+${Object.entries(e.meta || {})
+  .map(([k, v]) => `${k}: ${v}`)
+  .join("\n")}
 Message:
 ${e.message || "-"}`,
   };
@@ -173,7 +183,7 @@ export function enquiryAckEmail(e: Enquiry) {
 Thanks for reaching out to Techeve Gaming & Coworking. We've received your ${e.kind} enquiry and will call you on ${e.phone} within one working day.
 
 ${site.url}
-— Team TGC`,
+- Team TGC`,
   };
 }
 
