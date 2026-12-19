@@ -1,5 +1,5 @@
 import type { Booking, Enquiry } from "../db";
-import { fullAddress, site } from "../site";
+import { fullAddress, site, whatsappLink } from "../site";
 import { formatDate, formatRange } from "../time";
 import { inr } from "../services";
 
@@ -19,6 +19,36 @@ export function locationText(): string {
   return fullAddress() || `${site.address.city}, ${site.address.region}`;
 }
 
+function emailShell(accent: string, body: string): string {
+  return `<!doctype html><html><body style="margin:0;background:#f2f3f5;font-family:Arial,Helvetica,sans-serif;color:#17181b">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#ffffff;border-radius:14px;overflow:hidden">
+<tr><td style="background:#17181b;padding:22px 28px;border-bottom:4px solid ${accent}">
+  <img src="${site.url}/brand/tgc-logo-wordmark-light.png" width="200" height="43" alt="Techeve Gaming and Co-working" style="display:block;border:0;width:200px;height:auto" />
+  <div style="font-size:13px;color:#b9bcc4;margin-top:8px">${esc(site.name)} · Jaipur</div>
+</td></tr>
+<tr><td style="padding:28px">${body}</td></tr>
+<tr><td style="background:#f7f7f8;padding:16px 28px;font-size:12px;color:#888">A <a href="${site.links.techeve}" style="color:#888">Techeve</a> space · <a href="${site.url}" style="color:#888">${site.url.replace("https://", "")}</a></td></tr>
+</table></td></tr></table></body></html>`;
+}
+
+function supportLinksHtml(): string {
+  const wa = whatsappLink("Hi TGC! I need help with my booking.");
+  return [
+    `<a href="${site.mapsUrl}" style="color:#1596bb">Open in Google Maps</a>`,
+    site.phone ? `Call us: <a href="tel:${site.phone}" style="color:#1596bb">${esc(site.phone)}</a>` : "",
+    wa ? `<a href="${wa}" style="color:#1596bb">Message on WhatsApp</a>` : "",
+  ]
+    .filter(Boolean)
+    .join("<br/>");
+}
+
+function detailTableHtml(rows: [string, string][]): string {
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:14px;border-collapse:collapse">
+  ${rows.map(([k, v]) => `<tr><td style="padding:8px 0;color:#777;width:38%;border-bottom:1px solid #eee">${esc(k)}</td><td style="padding:8px 0;font-weight:600;border-bottom:1px solid #eee">${esc(v)}</td></tr>`).join("")}
+  </table>`;
+}
+
 export function bookingEmail(b: Booking) {
   const subject = `Booking confirmed · ${b.serviceName} · ${b.id}`;
   const rows: [string, string][] = [
@@ -30,21 +60,13 @@ export function bookingEmail(b: Booking) {
     ["Phone", b.customer.phone],
   ];
   const billRows: [string, string][] = [[b.lineLabel, inr(b.subtotal)]];
-  if (b.tax > 0) billRows.push([`GST`, inr(b.tax)]);
+  if (b.tax > 0) billRows.push(["GST", inr(b.tax)]);
 
-  const html = `<!doctype html><html><body style="margin:0;background:#f2f3f5;font-family:Arial,Helvetica,sans-serif;color:#17181b">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 12px">
-<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#ffffff;border-radius:14px;overflow:hidden">
-<tr><td style="background:#17181b;padding:22px 28px;border-bottom:4px solid #ffb85c">
-  <img src="${site.url}/brand/tgc-logo-wordmark-light.png" width="200" height="43" alt="Techeve Gaming and Co-working" style="display:block;border:0;width:200px;height:auto" />
-  <div style="font-size:13px;color:#b9bcc4;margin-top:8px">Jaipur</div>
-</td></tr>
-<tr><td style="padding:28px">
-  <h1 style="margin:0 0 6px;font-size:22px">You're booked, ${esc(b.customer.name.split(" ")[0])} 🎉</h1>
+  const html = emailShell(
+    "#ffb85c",
+    `<h1 style="margin:0 0 6px;font-size:22px">You're booked, ${esc(b.customer.name.split(" ")[0])} 🎉</h1>
   <p style="margin:0 0 20px;color:#555;font-size:15px">Your payment went through and your slot is locked in. Show this email (or the booking ID) at the front desk.</p>
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:14px;border-collapse:collapse">
-  ${rows.map(([k, v]) => `<tr><td style="padding:8px 0;color:#777;width:38%;border-bottom:1px solid #eee">${k}</td><td style="padding:8px 0;font-weight:600;border-bottom:1px solid #eee">${esc(v)}</td></tr>`).join("")}
-  </table>
+  ${detailTableHtml(rows)}
   <h2 style="font-size:16px;margin:26px 0 8px">Bill</h2>
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:14px;border-collapse:collapse;background:#fafafa;border-radius:8px">
   ${billRows.map(([k, v]) => `<tr><td style="padding:10px 12px">${esc(k)}</td><td align="right" style="padding:10px 12px">${v}</td></tr>`).join("")}
@@ -52,12 +74,10 @@ export function bookingEmail(b: Booking) {
   </table>
   <p style="font-size:12px;color:#888;margin:8px 0 0">Payment ID: ${esc(b.razorpay?.paymentId || "—")} · Paid via Razorpay</p>
   <h2 style="font-size:16px;margin:26px 0 8px">Getting here</h2>
-  <p style="margin:0;font-size:14px;line-height:1.6">${esc(locationText())}<br/><a href="${site.mapsUrl}" style="color:#1596bb">Open in Google Maps</a>${site.phone ? `<br/>Call us: <a href="tel:${site.phone}" style="color:#1596bb">${site.phone}</a>` : ""}</p>
+  <p style="margin:0;font-size:14px;line-height:1.6">${esc(locationText())}<br/>${supportLinksHtml()}</p>
   <p style="margin:24px 0 0"><a href="${receiptUrl(b)}" style="display:inline-block;background:#24d2f8;color:#1c1d21;text-decoration:none;padding:12px 20px;border-radius:8px;font-weight:700">View or download receipt</a></p>
-  <p style="font-size:12px;color:#888;margin:24px 0 0;line-height:1.6">Need to reschedule? Reply to this email or message us at least 12 hours before your slot. Calendar invite attached.</p>
-</td></tr>
-<tr><td style="background:#f7f7f8;padding:16px 28px;font-size:12px;color:#888">A <a href="${site.links.techeve}" style="color:#888">Techeve</a> space · <a href="${site.url}" style="color:#888">${site.url.replace("https://", "")}</a></td></tr>
-</table></td></tr></table></body></html>`;
+  <p style="font-size:12px;color:#888;margin:24px 0 0;line-height:1.6">Need to reschedule? Reply to this email or message us at least 12 hours before your slot. Calendar invite attached.</p>`,
+  );
 
   const text = `Booking confirmed — ${b.id}
 ${b.serviceName} (${b.planLabel})
@@ -67,6 +87,51 @@ Total paid: ${inr(b.amount)} (Razorpay ${b.razorpay?.paymentId || ""})
 Location: ${locationText()} — ${site.mapsUrl}
 Receipt: ${receiptUrl(b)}`;
   return { subject, html, text };
+}
+
+export function bookingFailedEmail(b: Booking, reason?: string) {
+  const subject = `Payment failed · ${b.serviceName} · ${b.id}`;
+  const retryUrl = `${site.url}/book?plan=${encodeURIComponent(b.planId)}`;
+  const rows: [string, string][] = [
+    ["Booking ID", b.id],
+    ["Space", `${b.serviceName} — ${b.planLabel}`],
+    ["Attempted slot", whenText(b)],
+    ["Amount", inr(b.amount)],
+    ...(reason ? [["Reason", reason] as [string, string]] : []),
+  ];
+
+  const html = emailShell(
+    "#e05252",
+    `<h1 style="margin:0 0 6px;font-size:22px">Payment didn't go through</h1>
+  <p style="margin:0 0 20px;color:#555;font-size:15px">Hi ${esc(b.customer.name.split(" ")[0])}, your payment for this booking was not completed, so the slot has not been reserved.</p>
+  ${detailTableHtml(rows)}
+  <p style="margin:18px 0 0;font-size:14px;color:#555;line-height:1.6">If any amount was debited from your bank or UPI account, Razorpay automatically refunds it within 5–7 working days.</p>
+  <p style="margin:24px 0 0"><a href="${retryUrl}" style="display:inline-block;background:#24d2f8;color:#1c1d21;text-decoration:none;padding:12px 20px;border-radius:8px;font-weight:700">Try booking again</a></p>
+  <h2 style="font-size:16px;margin:26px 0 8px">Need help?</h2>
+  <p style="margin:0;font-size:14px;line-height:1.6">${supportLinksHtml()}</p>`,
+  );
+
+  const text = `Payment failed — ${b.id}
+${b.serviceName} (${b.planLabel})
+Attempted slot: ${whenText(b)}
+Amount: ${inr(b.amount)}
+${reason ? `Reason: ${reason}\n` : ""}Your slot was not reserved. If any money was debited, Razorpay refunds it automatically in 5–7 working days.
+Try again: ${retryUrl}`;
+  return { subject, html, text };
+}
+
+export function adminFailedBookingEmail(b: Booking, reason?: string) {
+  return {
+    subject: `🔴 Payment failed ${b.id} · ${b.serviceName} · ${inr(b.amount)}`,
+    text: `Payment failed
+ID: ${b.id}
+${b.serviceName} — ${b.planLabel}
+${whenText(b)}
+Guests: ${b.persons}
+Customer: ${b.customer.name} | ${b.customer.phone} | ${b.customer.email}
+Amount: ${inr(b.amount)}
+Reason: ${reason || "Payment failed or cancelled"}`,
+  };
 }
 
 export function adminBookingEmail(b: Booking) {

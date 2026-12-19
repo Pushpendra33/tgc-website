@@ -1,6 +1,6 @@
 import "server-only";
 import { repo, type Booking } from "./db";
-import { notifyBookingConfirmed } from "./notify";
+import { notifyBookingConfirmed, notifyBookingFailed } from "./notify";
 import { fit } from "./booking";
 
 /**
@@ -18,6 +18,22 @@ export async function confirmBooking(bookingId: string, payment: { orderId?: str
     razorpay: { ...b.razorpay, ...payment },
   });
   if (updated) await notifyBookingConfirmed(updated);
+  return updated;
+}
+
+/**
+ * Mark a pending booking failed and notify the customer + admin once.
+ * Never overwrites a confirmed or already-failed booking.
+ */
+export async function failBooking(bookingId: string, reason?: string, payment?: { orderId?: string; paymentId?: string }) {
+  const r = repo();
+  const b = await r.getBooking(bookingId);
+  if (!b || b.status !== "pending") return b;
+  const updated = await r.updateBooking(bookingId, {
+    status: "failed",
+    ...(payment ? { razorpay: { ...b.razorpay, ...payment } } : {}),
+  });
+  if (updated) await notifyBookingFailed(updated, reason);
   return updated;
 }
 

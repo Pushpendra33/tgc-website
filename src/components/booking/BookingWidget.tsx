@@ -304,12 +304,26 @@ export function BookingWidget({ initialPlan }: { initialPlan?: string }) {
           },
         },
       });
-      rzp.on("payment.failed", () => {
+      rzp.on("payment.failed", (resp: unknown) => {
+        const reason = (resp as { error?: { description?: string } } | undefined)?.error?.description;
         setError(
-          "The payment didn't go through. You haven't been charged - try again or use another method.",
+          reason
+            ? `Payment failed: ${reason}. You haven't been charged - try again or use another method.`
+            : "The payment didn't go through. You haven't been charged - try again or use another method.",
         );
         setPaying(false);
-        loadSlots();
+        fetch("/api/bookings/verify", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            bookingId: data.bookingId,
+            token: data.token,
+            failed: true,
+            reason,
+          }),
+        })
+          .catch(() => undefined)
+          .finally(() => loadSlots());
       });
       rzp.open();
     } catch (err) {

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CheckCircle2, Clock } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Clock } from "lucide-react";
 import Image from "next/image";
 import { PrintButton } from "@/components/booking/PrintButton";
 import logoLight from "../../../../public/brand/tgc-logo-wordmark-light.png";
@@ -30,6 +30,7 @@ export default async function Page({
   const b = await repo().getBooking(id);
   if (!b || !t || b.accessToken !== t) notFound();
   const paid = b.status === "confirmed";
+  const failed = b.status === "failed";
 
   return (
     <section className="wrap max-w-3xl py-12 md:py-16">
@@ -40,6 +41,18 @@ export default async function Page({
             <p className="font-display text-xl font-semibold">
               {isNew ? "Payment received. You’re booked!" : "Booking confirmed"}
             </p>
+          </div>
+        ) : failed ? (
+          <div className="flex flex-wrap items-center justify-between gap-3 text-carrom">
+            <div className="flex items-center gap-3">
+              <AlertTriangle className="size-7" aria-hidden />
+              <p className="font-display text-xl font-semibold">
+                Payment failed — this slot was not reserved.
+              </p>
+            </div>
+            <Link href={`/book?plan=${b.planId}`} className="btn btn-led !py-2 text-sm">
+              Try booking again
+            </Link>
           </div>
         ) : (
           <div className="flex items-center gap-3 text-ink-muted">

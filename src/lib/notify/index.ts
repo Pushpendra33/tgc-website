@@ -2,7 +2,7 @@ import "server-only";
 import nodemailer from "nodemailer";
 import { repo, type Booking, type Enquiry, type NotificationLog } from "../db";
 import { inr } from "../services";
-import { adminBookingEmail, adminEnquiryEmail, bookingEmail, enquiryAckEmail, ics, locationText, receiptUrl, shortMessage, whenText } from "./templates";
+import { adminBookingEmail, adminEnquiryEmail, adminFailedBookingEmail, bookingEmail, bookingFailedEmail, enquiryAckEmail, ics, locationText, receiptUrl, shortMessage, whenText } from "./templates";
 
 /**
  * Notification manager. Each channel switches on when its env vars exist:
@@ -140,6 +140,17 @@ export async function notifyBookingConfirmed(b: Booking) {
     attempt(b.id, "email", () => sendEmail({ to: b.customer.email, subject: mail.subject, html: mail.html, text: mail.text, ics: ics(b), replyTo: process.env.ADMIN_EMAIL })),
     attempt(b.id, "whatsapp", () => sendWhatsApp(b)),
     attempt(b.id, "sms", () => sendSms(b)),
+    process.env.ADMIN_EMAIL
+      ? attempt(b.id, "admin-email", () => sendEmail({ to: process.env.ADMIN_EMAIL!, subject: admin.subject, text: admin.text, replyTo: b.customer.email }))
+      : Promise.resolve(null),
+  ]);
+}
+
+export async function notifyBookingFailed(b: Booking, reason?: string) {
+  const mail = bookingFailedEmail(b, reason);
+  const admin = adminFailedBookingEmail(b, reason);
+  return Promise.all([
+    attempt(b.id, "email", () => sendEmail({ to: b.customer.email, subject: mail.subject, html: mail.html, text: mail.text, replyTo: process.env.ADMIN_EMAIL })),
     process.env.ADMIN_EMAIL
       ? attempt(b.id, "admin-email", () => sendEmail({ to: process.env.ADMIN_EMAIL!, subject: admin.subject, text: admin.text, replyTo: b.customer.email }))
       : Promise.resolve(null),
