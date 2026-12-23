@@ -1,7 +1,7 @@
 import "server-only";
 import { repo, type Booking } from "./db";
 import { notifyBookingConfirmed, notifyBookingFailed } from "./notify";
-import { fit } from "./booking";
+import { fit, movieReservations } from "./booking";
 
 /**
  * Mark a booking paid and send confirmations. Idempotent: the browser
@@ -44,8 +44,20 @@ export async function failBooking(bookingId: string, reason?: string, payment?: 
  */
 export async function stillFits(b: Booking): Promise<boolean> {
   if (b.mode !== "slot" || b.startHour == null) return true;
-  const others = (await repo().activeOnDate(b.claims.map((c) => c.resource), b.date)).filter(
-    (o) => o.id !== b.id && (o.createdAt < b.createdAt || (o.createdAt === b.createdAt && o.id < b.id)),
-  );
-  return fit(b.claims, b.persons, b.startHour, b.hours, others) >= 0;
+  const r = repo();
+  if (b.movieId) {
+    const movie = await r.getMovie(b.movieId);
+    if (!movie) return false;
+    const earlier = (await r.activeBookingsForMovie(b.movieId)).filter(
+      (o) => o.id !== b.id && (o.createdAt < b.createdAt || (o.createdAt === b.createdAt && o.id < b.id)),
+    );
+    const usedSeats = earlier.reduce((sum, o) => sum + o.persons, 0);
+    return usedSeats + b.persons <= movie.seats;
+  }
+  const [others, movies] = await Promise.all([
+    r.activeOnDate(b.date),
+    movieReservations(b.date),
+  ]);
+  const prior = others.filter((o) => o.id !== b.id && (o.createdAt < b.createdAt || (o.createdAt === b.createdAt && o.id < b.id)));
+  return fit(b.claims, b.persons, b.startHour, b.hours, [...prior, ...movies], b.serviceId) >= 0;
 }

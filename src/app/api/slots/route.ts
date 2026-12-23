@@ -20,7 +20,10 @@ export async function GET(req: NextRequest) {
     const hours = planHours(plan, Number(sp.get("hours")));
     const persons = planPersons(plan, Number(sp.get("persons")));
     const slots = await getSlots(plan, date, hours, persons);
-    return NextResponse.json({ slots, hours, persons });
+    return NextResponse.json(
+      { slots, hours, persons },
+      { headers: { "Cache-Control": "no-store" } },
+    );
   } catch (err) {
     console.error("slots", err);
     return NextResponse.json(

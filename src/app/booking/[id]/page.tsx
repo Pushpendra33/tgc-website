@@ -7,7 +7,7 @@ import { PrintButton } from "@/components/booking/PrintButton";
 import logoLight from "../../../../public/brand/tgc-logo-wordmark-light.png";
 import logoDark from "../../../../public/brand/tgc-logo-wordmark-dark.png";
 import { repo } from "@/lib/db";
-import { whenText } from "@/lib/notify/templates";
+import { googleCalendarUrl, whenText } from "@/lib/notify/templates";
 import { inr } from "@/lib/services";
 import { fullAddress, site } from "@/lib/site";
 import { formatDate } from "@/lib/time";
@@ -31,6 +31,8 @@ export default async function Page({
   if (!b || !t || b.accessToken !== t) notFound();
   const paid = b.status === "confirmed";
   const failed = b.status === "failed";
+  const cancelled = b.status === "cancelled";
+  const calUrl = paid ? googleCalendarUrl(b) : null;
 
   return (
     <section className="wrap max-w-3xl py-12 md:py-16">
@@ -55,6 +57,26 @@ export default async function Page({
               className="btn btn-led !py-2 text-sm"
             >
               Try booking again
+            </Link>
+          </div>
+        ) : cancelled ? (
+          <div className="flex flex-wrap items-center justify-between gap-3 text-carrom">
+            <div className="flex items-center gap-3">
+              <AlertTriangle className="size-7" aria-hidden />
+              <div>
+                <p className="font-display text-xl font-semibold">
+                  This booking was cancelled and the slot was released.
+                </p>
+                {b.cancelReason && (
+                  <p className="text-sm text-ink-muted">Reason: {b.cancelReason}</p>
+                )}
+              </div>
+            </div>
+            <Link
+              href={`/book?plan=${b.planId}`}
+              className="btn btn-led !py-2 text-sm"
+            >
+              Book another slot
             </Link>
           </div>
         ) : (
@@ -98,8 +120,16 @@ export default async function Page({
           <dl className="mt-8 grid gap-x-8 gap-y-4 sm:grid-cols-2">
             {[
               ["Space", `${b.serviceName} - ${b.planLabel}`],
+              ...(b.movieTitle ? [["Movie", b.movieTitle]] : []),
               ["When", whenText(b)],
-              [b.mode === "package" ? "Members" : "Guests", String(b.persons)],
+              [
+                b.movieTitle
+                  ? "Seats"
+                  : b.mode === "package"
+                    ? "Members"
+                    : "Guests",
+                String(b.persons),
+              ],
               ["Booked by", `${b.customer.name}`],
               ["Phone", b.customer.phone],
               ["Email", b.customer.email],
@@ -118,6 +148,14 @@ export default async function Page({
                 <td className="py-3">{b.lineLabel}</td>
                 <td className="py-3 text-right">{inr(b.subtotal)}</td>
               </tr>
+              {b.discount != null && b.discount > 0 && (
+                <tr className="border-b border-line text-led">
+                  <td className="py-3">
+                    Discount{b.couponCode ? ` (${b.couponCode})` : ""}
+                  </td>
+                  <td className="py-3 text-right">−{inr(b.discount)}</td>
+                </tr>
+              )}
               {b.tax > 0 && (
                 <tr className="border-b border-line">
                   <td className="py-3">GST</td>
@@ -135,9 +173,11 @@ export default async function Page({
             </tbody>
           </table>
           <p className="mt-2 text-sm text-ink-muted">
-            {b.razorpay?.paymentId
-              ? `Razorpay payment ${b.razorpay.paymentId}.`
-              : "Payment pending."}{" "}
+            {b.amount === 0
+              ? `100% waived via coupon${b.couponCode ? ` (${b.couponCode})` : ""}.`
+              : b.razorpay?.paymentId
+                ? `Razorpay payment ${b.razorpay.paymentId}.`
+                : "Payment pending."}{" "}
             Booked on {formatDate(b.createdAt.slice(0, 10))}.
           </p>
           {b.customer.notes && (
@@ -150,6 +190,16 @@ export default async function Page({
 
       <div className="no-print mt-6 flex flex-wrap gap-3">
         <PrintButton />
+        {calUrl && (
+          <a
+            href={calUrl}
+            target="_blank"
+            rel="noopener"
+            className="btn btn-led"
+          >
+            Add to Google Calendar (2h reminder)
+          </a>
+        )}
         <a
           href={site.mapsUrl}
           target="_blank"

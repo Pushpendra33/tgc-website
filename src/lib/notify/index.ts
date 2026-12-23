@@ -4,10 +4,13 @@ import { repo, type Booking, type Enquiry, type NotificationLog } from "../db";
 import { inr } from "../services";
 import {
   adminBookingEmail,
+  adminCancelledBookingEmail,
   adminEnquiryEmail,
   adminFailedBookingEmail,
+  bookingCancelledEmail,
   bookingEmail,
   bookingFailedEmail,
+  bookingReminderEmail,
   enquiryAckEmail,
   ics,
   locationText,
@@ -244,6 +247,59 @@ export async function notifyBookingFailed(b: Booking, reason?: string) {
         )
       : Promise.resolve(null),
   ]);
+}
+
+export async function notifyBookingCancelled(b: Booking, reason?: string) {
+  const mail = bookingCancelledEmail(b, reason);
+  const admin = adminCancelledBookingEmail(b, reason);
+  return Promise.all([
+    attempt(b.id, "email", () =>
+      sendEmail({
+        to: b.customer.email,
+        subject: mail.subject,
+        html: mail.html,
+        text: mail.text,
+        replyTo: process.env.ADMIN_EMAIL,
+      }),
+    ),
+    process.env.ADMIN_EMAIL
+      ? attempt(b.id, "admin-email", () =>
+          sendEmail({
+            to: process.env.ADMIN_EMAIL!,
+            subject: admin.subject,
+            text: admin.text,
+            replyTo: b.customer.email,
+          }),
+        )
+      : Promise.resolve(null),
+  ]);
+}
+
+export async function notifyBookingReminder(b: Booking): Promise<boolean> {
+  const mail = bookingReminderEmail(b);
+  const log = await attempt(b.id, "email", () =>
+    sendEmail({
+      to: b.customer.email,
+      subject: mail.subject,
+      html: mail.html,
+      text: mail.text,
+      ics: ics(b),
+      replyTo: process.env.ADMIN_EMAIL,
+    }),
+  );
+  if (log.ok) {
+    await repo().updateBooking(b.id, { reminderSentAt: new Date().toISOString() }).catch(() => undefined);
+  }
+  return log.ok;
+}
+
+export async function sendRemindersForDate(date: string): Promise<{ total: number; sent: number }> {
+  const due = await repo().bookingsForReminderDate(date);
+  let sent = 0;
+  for (const b of due) {
+    if (await notifyBookingReminder(b)) sent++;
+  }
+  return { total: due.length, sent };
 }
 
 export async function notifyEnquiry(e: Enquiry) {
