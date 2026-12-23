@@ -93,7 +93,7 @@ export const services: Service[] = [
       {
         id: "cowork-hourly",
         label: "Hourly desk",
-        price: 199,
+        price: 200,
         unit: "per_person_hour",
         mode: "slot",
         claims: [DESKS],
@@ -114,7 +114,7 @@ export const services: Service[] = [
       {
         id: "cowork-monthly",
         label: "Monthly desk",
-        price: 3999,
+        price: 4000,
         unit: "per_person_month",
         mode: "package",
         claims: [DESKS],
@@ -131,7 +131,7 @@ export const services: Service[] = [
       {
         id: "cowork-monthly-chai",
         label: "Monthly desk + chai",
-        price: 4999,
+        price: 5000,
         unit: "per_person_month",
         mode: "package",
         claims: [DESKS],
@@ -142,7 +142,7 @@ export const services: Service[] = [
       {
         id: "cowork-weekend",
         label: "Weekend day (members)",
-        price: 499,
+        price: 500,
         unit: "per_person_day",
         mode: "slot",
         claims: [DESKS],
@@ -168,7 +168,7 @@ export const services: Service[] = [
       {
         id: "gaming-hourly",
         label: "Play by the hour",
-        price: 99,
+        price: 100,
         unit: "per_person_hour",
         mode: "slot",
         claims: [CENTRE_SHARED],
@@ -187,7 +187,7 @@ export const services: Service[] = [
       {
         id: "gaming-monthly",
         label: "Monthly player pass",
-        price: 1999,
+        price: 2000,
         unit: "per_person_month",
         mode: "package",
         claims: [CENTRE_SHARED],
@@ -213,7 +213,7 @@ export const services: Service[] = [
       {
         id: "studio-space",
         label: "Studio only",
-        price: 799,
+        price: 800,
         unit: "per_hour",
         mode: "slot",
         claims: [SCREEN, CENTRE],
@@ -230,7 +230,7 @@ export const services: Service[] = [
       {
         id: "studio-iphone",
         label: "Studio + iPhone kit",
-        price: 1499,
+        price: 1500,
         unit: "per_hour",
         mode: "slot",
         claims: [SCREEN, CENTRE],
@@ -247,7 +247,7 @@ export const services: Service[] = [
       {
         id: "studio-pro",
         label: "Studio + pro camera kit",
-        price: 2999,
+        price: 3000,
         unit: "per_hour",
         mode: "slot",
         claims: [SCREEN, CENTRE],
@@ -274,7 +274,7 @@ export const services: Service[] = [
       {
         id: "meeting-hourly",
         label: "By the hour",
-        price: 999,
+        price: 1000,
         unit: "per_hour",
         mode: "slot",
         claims: [CENTRE, SCREEN],
@@ -291,7 +291,7 @@ export const services: Service[] = [
       {
         id: "meeting-6h",
         label: "6-hour block",
-        price: 3999,
+        price: 4000,
         unit: "per_booking",
         mode: "slot",
         claims: [CENTRE, SCREEN],
@@ -317,7 +317,7 @@ export const services: Service[] = [
       {
         id: "movie-show",
         label: "Private screening",
-        price: 199,
+        price: 200,
         unit: "per_person",
         mode: "slot",
         claims: [CENTRE, SCREEN, ALL_DESKS],
@@ -326,14 +326,14 @@ export const services: Service[] = [
         maxPersons: 20,
         open: 6,
         close: 23,
-        groupPrice: { minPersons: 10, price: 99 },
+        groupPrice: { minPersons: 10, price: 100 },
         includes: [
           "Any movie from your streaming platform",
           "Projector + sound",
           "The whole room for your group, AC",
           "Up to 3 hours",
         ],
-        note: "₹99 per person for groups of 10 or more, ₹199 per person below 10.",
+        note: "₹100 per person for groups of 10 or more, ₹200 per person below 10.",
       },
     ],
   },
@@ -348,7 +348,7 @@ export const services: Service[] = [
       {
         id: "startup-space",
         label: "Team space booking",
-        price: 499,
+        price: 500,
         unit: "per_booking",
         mode: "slot",
         claims: [CENTRE, SCREEN],

@@ -36,7 +36,7 @@ export const faqs: Faq[] = [
   {
     topic: "Coworking",
     q: "How much does coworking cost in Jaipur at TGC?",
-    a: "₹199 per person per hour, ₹3,999 per person per month, or ₹4,999 per person per month with chai or coffee twice a day. Weekend days are ₹499 for existing coworkers.",
+    a: "₹200 per person per hour, ₹4,000 per person per month, or ₹5,000 per person per month with chai or coffee twice a day. Weekend days are ₹500 for existing coworkers.",
   },
   {
     topic: "Coworking",
@@ -56,22 +56,22 @@ export const faqs: Faq[] = [
   {
     topic: "Gaming",
     q: "How much does the gaming zone cost?",
-    a: "₹99 per person per hour, or ₹1,999 per person per month for one hour a day, six days a week, booked by slot availability.",
+    a: "₹100 per person per hour, or ₹2,000 per person per month for one hour a day, six days a week, booked by slot availability.",
   },
   {
     topic: "Studio",
     q: "What's in the podcast and photoshoot studio?",
-    a: "The wood-slat north wall with the lit Techeve sign, ring light and AC, with corporate-look chairs arranged to your setup. We keep the table tennis table quiet while you record. Studio only is ₹799/hour. With 2 Hollyland mics and an iPhone camera it's ₹1,499/hour. With a professional camera, an iPhone and 2 Hollyland mics it's ₹2,999/hour. Raw footage is handed over on both kit plans.",
+    a: "The wood-slat north wall with the lit Techeve sign, ring light and AC, with corporate-look chairs arranged to your setup. We keep the table tennis table quiet while you record. Studio only is ₹800/hour. With 2 Hollyland mics and an iPhone camera it's ₹1,500/hour. With a professional camera, an iPhone and 2 Hollyland mics it's ₹3,000/hour. Raw footage is handed over on both kit plans.",
   },
   {
     topic: "Meeting & movies",
     q: "How many people fit for a meeting?",
-    a: "15 to 20 people around the conference table - our table tennis table under a mat - with the projector screen rolled down. It's ₹999 per hour, or ₹3,999 for a 6-hour block for 10–20 people.",
+    a: "15 to 20 people around the conference table - our table tennis table under a mat - with the projector screen rolled down. It's ₹1,000 per hour, or ₹4,000 for a 6-hour block for 10–20 people.",
   },
   {
     topic: "Meeting & movies",
     q: "Can we watch a movie at TGC?",
-    a: "Yes. Bring a group and pick any movie from your streaming platform. It's ₹99 per person for groups of 10 or more and ₹199 per person for smaller groups.",
+    a: "Yes. Bring a group and pick any movie from your streaming platform. It's ₹100 per person for groups of 10 or more and ₹200 per person for smaller groups.",
   },
   {
     topic: "Parties",
@@ -91,7 +91,7 @@ export const faqs: Faq[] = [
   {
     topic: "General",
     q: "Do you help startups?",
-    a: "Startups that collaborate with Techeve get space and mentorship to build and showcase their product. A team space booking is ₹499; longer terms are discussed on a call.",
+    a: "Startups that collaborate with Techeve get space and mentorship to build and showcase their product. A team space booking is ₹500; longer terms are discussed on a call.",
   },
   {
     topic: "Booking & payment",

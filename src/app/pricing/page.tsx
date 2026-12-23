@@ -9,7 +9,7 @@ import { pageMetadata } from "@/lib/seo";
 export const metadata: Metadata = pageMetadata({
   title: "Pricing - Coworking, Gaming, Studio & Meeting Room Rates in Jaipur",
   description:
-    "Every TGC price in one place: coworking ₹199/hr or ₹3,999/month, gaming ₹99/hr, podcast studio from ₹799/hr, meeting room ₹999/hr, movies from ₹99/person.",
+    "Every TGC price in one place: coworking ₹200/hr or ₹4,000/month, gaming ₹100/hr, podcast studio from ₹800/hr, meeting room ₹1,000/hr, movies from ₹100/person.",
   path: "/pricing",
   keywords: [
     "coworking space price Jaipur",

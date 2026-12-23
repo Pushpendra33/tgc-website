@@ -10,7 +10,7 @@ const path = "/gaming-zone-jaipur";
 export const metadata: Metadata = pageMetadata({
   title: "Gaming Zone in Jaipur - Table Tennis, Chess, Carrom & Board Games",
   description:
-    "Play table tennis, chess, carrom, UNO and board games at TGC, the best offline gaming place in Jaipur. ₹99 per person per hour or ₹1,999/month.",
+    "Play table tennis, chess, carrom, UNO and board games at TGC, the best offline gaming place in Jaipur. ₹100 per person per hour or ₹2,000/month.",
   path,
   keywords: [
     "best gaming place in Jaipur",
@@ -47,13 +47,13 @@ export default function Page() {
         <>
           <p>
             The gaming zone at TGC is where Jaipur’s coworkers take their breaks
-            and where friends meet after college. Book an hour for ₹99 per
+            and where friends meet after college. Book an hour for ₹100 per
             person and play whatever’s free: table tennis in the centre of the
             room, a carrom board, chess on the green tournament board, or UNO
             and card games.
           </p>
           <p>
-            Regulars take the monthly player pass: ₹1,999 gets you an hour a
+            Regulars take the monthly player pass: ₹2,000 gets you an hour a
             day, six days a week. It’s the cheapest table tennis practice in the
             city, and you’ll always find someone to play.
           </p>
@@ -94,7 +94,7 @@ export default function Page() {
       faqTopic="Gaming"
       cta={{
         title: "Bring a friend, settle a score",
-        body: "₹99 per person per hour. Book a slot and the table’s yours.",
+        body: "₹100 per person per hour. Book a slot and the table’s yours.",
         primary: {
           href: "/book?plan=gaming-hourly",
           label: "Book a game slot",

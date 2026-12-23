@@ -54,17 +54,17 @@ const primarySections: { name: string; description: string; path: string }[] = [
   },
   {
     name: "Coworking Space in Jaipur",
-    description: "Affordable AC coworking desks from ₹199/hr and ₹3,999/month.",
+    description: "Affordable AC coworking desks from ₹200/hr and ₹4,000/month.",
     path: "/coworking-space-jaipur",
   },
   {
     name: "Gaming Zone in Jaipur",
-    description: "Table tennis, chess, carrom and board games from ₹99/hr.",
+    description: "Table tennis, chess, carrom and board games from ₹100/hr.",
     path: "/gaming-zone-jaipur",
   },
   {
     name: "Podcast & Photo Studio",
-    description: "Lit studio set with mics and camera kits from ₹799/hr.",
+    description: "Lit studio set with mics and camera kits from ₹800/hr.",
     path: "/podcast-studio-jaipur",
   },
   {
@@ -172,7 +172,7 @@ export function localBusinessSchema() {
     logo: `${site.url}/brand/tgc-logo-full-dark.png`,
     ...(site.phone ? { telephone: site.phone } : {}),
     email: site.email,
-    priceRange: "₹99 – ₹4,999",
+    priceRange: "₹100 – ₹5,000",
     currenciesAccepted: "INR",
     paymentAccepted: "UPI, Credit Card, Debit Card, Net Banking, Cash",
     address: postalAddress(),

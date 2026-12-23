@@ -6,9 +6,9 @@ import { pageMetadata } from "@/lib/seo";
 const path = "/coworking-space-jaipur";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Affordable Coworking Space in Jaipur from ₹199/hr",
+  title: "Affordable Coworking Space in Jaipur from ₹200/hr",
   description:
-    "Hourly and monthly coworking in Jaipur at TGC: AC desks, free high-speed Wi-Fi, chai & coffee, projector for meetings and a gaming zone for breaks. ₹199/hr, ₹3,999/month.",
+    "Hourly and monthly coworking in Jaipur at TGC: AC desks, free high-speed Wi-Fi, chai & coffee, projector for meetings and a gaming zone for breaks. ₹200/hr, ₹4,000/month.",
   path,
   keywords: [
     "best affordable coworking space in Jaipur",
@@ -38,8 +38,8 @@ export default function Page() {
         <>
           <p>
             TGC is the most affordable way to get a proper desk in Jaipur. Drop
-            in for an hour at ₹199, or settle in with a monthly plan from
-            ₹3,999. Every pass includes the things a café can’t promise: a
+            in for an hour at ₹200, or settle in with a monthly plan from
+            ₹4,000. Every pass includes the things a café can’t promise: a
             reliable connection, a quiet-enough table, plug points at every seat
             and no pressure to keep ordering.
           </p>
@@ -52,7 +52,7 @@ export default function Page() {
             Monthly members get a 5-day working week with up to 7–8 hours a day
             (venue open 6 am – 11 pm; night bookings also available as per
             requirement). Need a weekend? Existing coworkers can book a Saturday
-            or Sunday for ₹499 when slots are free.
+            or Sunday for ₹500 when slots are free.
           </p>
           <p>
             Because TGC is run by Techeve, the people around you are developers,
@@ -97,7 +97,7 @@ export default function Page() {
       faqTopic="Coworking"
       cta={{
         title: "Try a desk for an hour",
-        body: "₹199 gets you a seat, Wi-Fi and chai. If you like it, switch to monthly.",
+        body: "₹200 gets you a seat, Wi-Fi and chai. If you like it, switch to monthly.",
         primary: {
           href: "/book?plan=cowork-hourly",
           label: "Book an hourly desk",

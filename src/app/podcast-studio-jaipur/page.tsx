@@ -6,9 +6,9 @@ import { pageMetadata } from "@/lib/seo";
 const path = "/podcast-studio-jaipur";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Podcast & Photoshoot Studio in Jaipur from ₹799/hr",
+  title: "Podcast & Photoshoot Studio in Jaipur from ₹800/hr",
   description:
-    "Rent a lit, air-conditioned podcast and photoshoot studio in Jaipur. Studio only ₹799/hr, with 2 Hollyland mics + iPhone ₹1,499/hr, with pro camera ₹2,999/hr. Raw footage included.",
+    "Rent a lit, air-conditioned podcast and photoshoot studio in Jaipur. Studio only ₹800/hr, with 2 Hollyland mics + iPhone ₹1,500/hr, with pro camera ₹3,000/hr. Raw footage included.",
   path,
   keywords: [
     "podcast studio in Jaipur",
@@ -41,8 +41,8 @@ export default function Page() {
             portrait photoshoots. Corporate-look chairs come as standard and we arrange them to your setup.
           </p>
           <p>
-            Pick the kit you need. Studio only is ₹799 an hour for creators who bring their own mic and camera. The iPhone kit at ₹1,499 adds two
-            Hollyland wireless mics and an iPhone camera rig. The pro kit at ₹2,999 adds a professional camera alongside the iPhone. On both kit
+            Pick the kit you need. Studio only is ₹800 an hour for creators who bring their own mic and camera. The iPhone kit at ₹1,500 adds two
+            Hollyland wireless mics and an iPhone camera rig. The pro kit at ₹3,000 adds a professional camera alongside the iPhone. On both kit
             plans you take the raw footage home.
           </p>
         </>

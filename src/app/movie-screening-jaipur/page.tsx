@@ -6,9 +6,9 @@ import { pageMetadata } from "@/lib/seo";
 const path = "/movie-screening-jaipur";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Private Movie Screening in Jaipur from ₹99 per Person",
+  title: "Private Movie Screening in Jaipur from ₹100 per Person",
   description:
-    "Watch any movie from your streaming platform on the big projector at TGC Jaipur. ₹99/person for groups of 10+, ₹199/person for smaller groups. Snacks from our kitchen.",
+    "Watch any movie from your streaming platform on the big projector at TGC Jaipur. ₹100/person for groups of 10+, ₹200/person for smaller groups. Snacks from our kitchen.",
   path,
   keywords: [
     "private movie screening Jaipur",
@@ -35,7 +35,7 @@ export default function Page() {
       intro={
         <>
           <p>
-            Groups of 10 or more pay ₹99 a head. Smaller groups pay ₹199 a head.
+            Groups of 10 or more pay ₹100 a head. Smaller groups pay ₹200 a head.
             Either way the whole room is booked only for you for up to three
             hours, so you can pause, talk and replay the best scene.
           </p>
@@ -71,7 +71,7 @@ export default function Page() {
       faqTopic="Meeting & movies"
       cta={{
         title: "Round up the group",
-        body: "10 or more and it’s ₹99 each.",
+        body: "10 or more and it’s ₹100 each.",
         primary: { href: "/book?plan=movie-show", label: "Book a screening" },
         secondary: { href: "/party-venue-jaipur", label: "Make it a party" },
       }}

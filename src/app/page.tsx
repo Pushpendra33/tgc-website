@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   ...pageMetadata({
     title: "Techeve Gaming & Coworking (TGC Jaipur) - Work, Play & Create",
     description:
-      "Techeve Gaming & Coworking (TGC) is Jaipur's first gaming + coworking space by Techeve. Affordable coworking from ₹199/hr, table tennis, chess & carrom, podcast studio, projector meeting room, movie nights, parties and internships.",
+      "Techeve Gaming & Coworking (TGC) is Jaipur's first gaming + coworking space by Techeve. Affordable coworking from ₹200/hr, table tennis, chess & carrom, podcast studio, projector meeting room, movie nights, parties and internships.",
     path: "",
     keywords: [
       "Techeve",
@@ -96,7 +96,7 @@ export default function Home() {
               + coworking space: one 400 sq ft room that changes shape through
               the day. Desks fold down from the walls, the table tennis table
               becomes a conference table, and the projector screen rolls down
-              over the podcast wall. Desks from ₹199 an hour, chai from the
+              over the podcast wall. Desks from ₹200 an hour, chai from the
               kitchen.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">

@@ -7,9 +7,9 @@ import { pageMetadata } from "@/lib/seo";
 const path = "/startup-incubation-jaipur";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Startup Incubation in Jaipur - Space & Mentorship for ₹499",
+  title: "Startup Incubation in Jaipur - Space & Mentorship for ₹500",
   description:
-    "Startups collaborating with Techeve get space and mentorship at TGC Jaipur to build and showcase their product. Team space booking from ₹499.",
+    "Startups collaborating with Techeve get space and mentorship at TGC Jaipur to build and showcase their product. Team space booking from ₹500.",
   path,
   keywords: [
     "startup incubation Jaipur",
@@ -36,7 +36,7 @@ export default function Page() {
       intro={
         <>
           <p>
-            We keep it simple. Book team space for ₹499 when you need to work
+            We keep it simple. Book team space for ₹500 when you need to work
             together, run user interviews or demo to the community. Mentors from
             the Techeve network - developers, designers and founders - sit in on
             reviews and help you get to the next milestone.
