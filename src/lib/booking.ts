@@ -1,5 +1,5 @@
 import "server-only";
-import { repo, type Booking } from "./db";
+import { repo, type Booking, type MovieScreening } from "./db";
 import { RESOURCE_CAPACITY, VENUE_CLOSE, VENUE_OPEN, type Claim, type Plan } from "./services";
 import { istNow, weekdayOf } from "./time";
 
@@ -8,6 +8,49 @@ export interface SlotInfo {
   available: boolean;
   /** Seats/heads still free across the whole slot (for shared claims). */
   remaining: number;
+}
+
+export interface MovieWithAvailability extends MovieScreening {
+  bookedSeats: number;
+  seatsLeft: number;
+  bookable: boolean;
+}
+
+const MOVIE_CLAIMS: Claim[] = [
+  { resource: "centre", mode: "exclusive" },
+  { resource: "screen", mode: "exclusive" },
+  { resource: "desks", mode: "exclusive" },
+];
+
+export async function movieReservations(date: string): Promise<Pick<Booking, "claims" | "persons" | "startHour" | "hours">[]> {
+  const movies = await repo().moviesOnDate(date);
+  return movies.map((m) => ({
+    claims: MOVIE_CLAIMS,
+    persons: 1,
+    startHour: m.startHour,
+    hours: m.hours,
+  }));
+}
+
+export async function getUpcomingMoviesWithAvailability(fromDate?: string): Promise<MovieWithAvailability[]> {
+  const now = istNow();
+  const minDate = fromDate ?? now.date;
+  const r = repo();
+  const movies = await r.listMovies(minDate);
+  return Promise.all(
+    movies.map(async (m) => {
+      const bookings = await r.activeBookingsForMovie(m.id);
+      const bookedSeats = bookings.reduce((sum, b) => sum + b.persons, 0);
+      const seatsLeft = Math.max(0, m.seats - bookedSeats);
+      const past = m.date < now.date || (m.date === now.date && m.startHour <= now.hour);
+      return {
+        ...m,
+        bookedSeats,
+        seatsLeft,
+        bookable: !past && seatsLeft > 0,
+      };
+    }),
+  );
 }
 
 export function planWindow(plan: Plan) {
@@ -53,14 +96,18 @@ export async function getSlots(plan: Plan, date: string, hours: number, persons:
   if (plan.mode !== "slot" || !planAllowsDate(plan, date)) return [];
   const { open, close } = planWindow(plan);
   const now = istNow();
-  const bookings = await repo().activeOnDate(
-    plan.claims.map((c) => c.resource),
-    date,
-  );
+  const [bookings, movies] = await Promise.all([
+    repo().activeOnDate(
+      plan.claims.map((c) => c.resource),
+      date,
+    ),
+    movieReservations(date),
+  ]);
+  const blockers = [...bookings, ...movies];
   const slots: SlotInfo[] = [];
   for (let start = open; start + hours <= close; start++) {
     const past = date < now.date || (date === now.date && start <= now.hour);
-    const left = fit(plan.claims, persons, start, hours, bookings);
+    const left = fit(plan.claims, persons, start, hours, blockers);
     slots.push({ hour: start, available: !past && left >= 0, remaining: left === Infinity ? 1 : Math.max(0, left) });
   }
   return slots;

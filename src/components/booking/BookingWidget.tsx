@@ -25,6 +25,21 @@ interface Slot {
   remaining: number;
 }
 
+interface ScheduledMovie {
+  id: string;
+  title: string;
+  series?: string;
+  description?: string;
+  date: string;
+  startHour: number;
+  hours: number;
+  price: number;
+  seats: number;
+  bookedSeats: number;
+  seatsLeft: number;
+  bookable: boolean;
+}
+
 declare global {
   interface Window {
     Razorpay?: new (opts: Record<string, unknown>) => {
@@ -95,13 +110,22 @@ function Stepper({
   );
 }
 
-export function BookingWidget({ initialPlan }: { initialPlan?: string }) {
+export function BookingWidget({
+  initialPlan,
+  initialMovie,
+}: {
+  initialPlan?: string;
+  initialMovie?: string;
+}) {
   const router = useRouter();
-  const start = findPlan(initialPlan || "") ?? findPlan("cowork-hourly")!;
+  const start =
+    findPlan(initialPlan || (initialMovie ? "movie-ticket" : "")) ??
+    findPlan("cowork-hourly")!;
   const [serviceId, setServiceId] = useState(start.service.id);
   const [planId, setPlanId] = useState(start.plan.id);
   const plan = findPlan(planId)!.plan as Plan;
   const service = services.find((s) => s.id === serviceId)!;
+  const isMovieTicket = plan.id === "movie-ticket";
 
   const today = useMemo(() => istNow().date, []);
   const [date, setDate] = useState(today);
@@ -121,6 +145,63 @@ export function BookingWidget({ initialPlan }: { initialPlan?: string }) {
   });
   const [error, setError] = useState<string | null>(null);
   const [paying, setPaying] = useState(false);
+  const [movies, setMovies] = useState<ScheduledMovie[] | null>(null);
+  const [loadingMovies, setLoadingMovies] = useState(false);
+  const [moviesError, setMoviesError] = useState<string | null>(null);
+  const [movieId, setMovieId] = useState<string | null>(initialMovie ?? null);
+
+  const selectedMovie = useMemo(
+    () =>
+      isMovieTicket && movies
+        ? movies.find((m) => m.id === movieId) ?? null
+        : null,
+    [isMovieTicket, movies, movieId],
+  );
+
+  const loadMovies = useCallback((signal?: AbortSignal) => {
+    setLoadingMovies(true);
+    setMoviesError(null);
+    fetch("/api/movies", { cache: "no-store", signal })
+      .then((r) => r.json().then((d) => ({ ok: r.ok, d })))
+      .then(({ ok, d }) => {
+        if (signal?.aborted) return;
+        if (!ok) {
+          setMoviesError(d.error || "Couldn't load upcoming movies.");
+          setMovies([]);
+          return;
+        }
+        const list: ScheduledMovie[] = d.movies ?? [];
+        setMovies(list);
+        setMovieId((prev) => {
+          if (prev && list.some((m) => m.id === prev && m.bookable)) {
+            return prev;
+          }
+          return list.find((m) => m.bookable)?.id ?? null;
+        });
+      })
+      .catch((e) => {
+        if (e.name !== "AbortError") {
+          setMoviesError("Couldn't load upcoming movies. Try again.");
+        }
+      })
+      .finally(() => {
+        if (!signal?.aborted) setLoadingMovies(false);
+      });
+  }, []);
+
+  useEffect(() => {
+    if (!isMovieTicket) return;
+    const ctrl = new AbortController();
+    loadMovies(ctrl.signal);
+    return () => ctrl.abort();
+  }, [isMovieTicket, loadMovies]);
+
+  useEffect(() => {
+    if (!selectedMovie) return;
+    setPersons((p) =>
+      Math.max(1, Math.min(p, Math.max(1, selectedMovie.seatsLeft))),
+    );
+  }, [selectedMovie]);
 
   const days = useMemo(
     () => Array.from({ length: 14 }, (_, i) => addDays(today, i)),
@@ -145,14 +226,19 @@ export function BookingWidget({ initialPlan }: { initialPlan?: string }) {
     }
   };
 
-  const q = quote(plan, { hours, persons, months });
+  const q = quote(plan, {
+    hours: selectedMovie?.hours ?? hours,
+    persons,
+    months,
+    unitPriceOverride: selectedMovie?.price,
+  });
 
   const [slotError, setSlotError] = useState(false);
   const slotCtrl = useRef<AbortController | null>(null);
 
   const loadSlots = useCallback(
     (signal?: AbortSignal) => {
-      if (plan.mode !== "slot") {
+      if (plan.mode !== "slot" || isMovieTicket) {
         setSlots(null);
         setSlotError(false);
         setSlotNote(null);
@@ -164,7 +250,7 @@ export function BookingWidget({ initialPlan }: { initialPlan?: string }) {
       setSlotError(false);
       fetch(
         `/api/slots?plan=${plan.id}&date=${date}&hours=${q.hours}&persons=${q.persons}`,
-        { signal },
+        { cache: "no-store", signal },
       )
         .then((r) => r.json().then((d) => ({ ok: r.ok, d })))
         .then(({ ok, d }) => {
@@ -191,11 +277,11 @@ export function BookingWidget({ initialPlan }: { initialPlan?: string }) {
           if (!signal?.aborted) setLoadingSlots(false);
         });
     },
-    [plan.id, plan.mode, date, q.hours, q.persons],
+    [plan.id, plan.mode, isMovieTicket, date, q.hours, q.persons],
   );
 
   useEffect(() => {
-    if (plan.mode !== "slot") {
+    if (plan.mode !== "slot" || isMovieTicket) {
       setSlots(null);
       setSlotError(false);
       setSlotNote(null);
@@ -214,22 +300,34 @@ export function BookingWidget({ initialPlan }: { initialPlan?: string }) {
       slotCtrl.current?.abort();
       slotCtrl.current = null;
     };
-  }, [plan.mode, loadSlots]);
+  }, [plan.mode, isMovieTicket, loadSlots]);
+
+  const availableSlots = useMemo(
+    () => slots?.filter((s) => s.available) ?? [],
+    [slots],
+  );
 
   const ready =
     form.name.trim().length > 1 &&
     /\S+@\S+\.\S+/.test(form.email) &&
     form.phone.replace(/\D/g, "").length >= 10 &&
-    (plan.mode === "package" || slot != null);
+    (plan.mode === "package" ||
+      (isMovieTicket
+        ? selectedMovie != null &&
+          selectedMovie.bookable &&
+          selectedMovie.seatsLeft >= q.persons
+        : slot != null));
 
   async function pay(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
     if (!ready) {
       setError(
-        plan.mode === "slot" && slot == null
-          ? "Pick a start time first."
-          : "Fill in your name, email and a 10-digit mobile number.",
+        isMovieTicket && (!selectedMovie || !selectedMovie.bookable)
+          ? "Pick an upcoming movie screening first."
+          : plan.mode === "slot" && !isMovieTicket && slot == null
+            ? "Pick a start time first."
+            : "Fill in your name, email and a 10-digit mobile number.",
       );
       return;
     }
@@ -240,8 +338,10 @@ export function BookingWidget({ initialPlan }: { initialPlan?: string }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           planId: plan.id,
-          date,
-          startHour: slot,
+          movieId: isMovieTicket ? selectedMovie?.id : undefined,
+          date: isMovieTicket && selectedMovie ? selectedMovie.date : date,
+          startHour:
+            isMovieTicket && selectedMovie ? selectedMovie.startHour : slot,
           hours: q.hours,
           persons: q.persons,
           months,
@@ -398,156 +498,278 @@ export function BookingWidget({ initialPlan }: { initialPlan?: string }) {
 
         {/* 2 - when */}
         <fieldset className="panel min-w-0 p-5 md:p-7">
-          <legend className="sr-only">Date and time</legend>
+          <legend className="sr-only">
+            {isMovieTicket ? "Pick a movie screening" : "Date and time"}
+          </legend>
           <h2 className="t-h3">
-            {plan.mode === "package" ? "When do you want to start?" : "When?"}
+            {isMovieTicket
+              ? "Pick a movie show"
+              : plan.mode === "package"
+                ? "When do you want to start?"
+                : "When?"}
           </h2>
-          <div
-            className="mt-4 flex gap-2 overflow-x-auto pb-2"
-            role="listbox"
-            aria-label="Date"
-          >
-            {days.map((d) => {
-              const ok = allowed(d);
-              const [, m, dd] = d.split("-");
-              return (
-                <button
-                  key={d}
-                  type="button"
-                  role="option"
-                  aria-selected={d === date}
-                  disabled={!ok}
-                  onClick={() => setDate(d)}
-                  className={`grid min-w-[4.2rem] shrink-0 place-items-center rounded-lg border px-2 py-2 transition-colors disabled:cursor-not-allowed disabled:opacity-30 ${
-                    d === date
-                      ? "border-led bg-led/[0.08]"
-                      : "border-line hover:border-ink-muted"
-                  }`}
-                >
-                  <span className="text-xs text-ink-muted">
-                    {d === today ? "Today" : DAY[weekdayOf(d)]}
-                  </span>
-                  <span className="font-display text-lg font-semibold">
-                    {Number(dd)}
-                  </span>
-                  <span className="text-xs text-ink-muted">
-                    {new Date(2000, Number(m) - 1, 1).toLocaleString("en-IN", {
-                      month: "short",
-                    })}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-          <label className="mt-3 inline-flex items-center gap-3 text-sm text-ink-muted">
-            Another date
-            <input
-              type="date"
-              className="input !w-auto !py-1.5"
-              min={today}
-              max={addDays(today, 90)}
-              value={date}
-              onChange={(e) => e.target.value && setDate(e.target.value)}
-            />
-          </label>
 
-          <div className="mt-6 flex flex-wrap gap-6">
-            {plan.unit !== "per_hour" && plan.unit !== "per_booking" ? (
-              <Stepper
-                label={persLabel}
-                value={persons}
-                min={plan.minPersons ?? 1}
-                max={plan.maxPersons ?? 20}
-                onChange={setPersons}
-                suffix={persons === 1 ? "person" : "people"}
-              />
-            ) : (
-              <Stepper
-                label="Guests (for our prep)"
-                value={persons}
-                min={plan.minPersons ?? 1}
-                max={plan.maxPersons ?? 20}
-                onChange={setPersons}
-                suffix={persons === 1 ? "guest" : "guests"}
-              />
-            )}
-            {plan.mode === "slot" && !plan.fixedHours && (
-              <Stepper
-                label="Duration"
-                value={hours}
-                min={plan.minHours ?? 1}
-                max={plan.maxHours ?? 8}
-                onChange={setHours}
-                suffix={hours === 1 ? "hour" : "hours"}
-              />
-            )}
-            {plan.unit === "per_person_month" && (
-              <Stepper
-                label="Months"
-                value={months}
-                min={1}
-                max={12}
-                onChange={setMonths}
-                suffix={months === 1 ? "month" : "months"}
-              />
-            )}
-          </div>
-
-          {plan.mode === "slot" && (
-            <div className="mt-7">
-              <h3 className="label flex items-center gap-2">
-                Start time{" "}
-                {plan.fixedHours ? `(${plan.fixedHours}-hour slot)` : ""}
-                {loadingSlots && (
-                  <Loader2
-                    className="size-4 animate-spin text-ink-muted"
-                    aria-label="Loading slots"
-                  />
-                )}
-              </h3>
-              {slotNote && (
-                <div className="mt-2 flex flex-wrap items-center gap-3">
-                  <p className="text-sm text-led">{slotNote}</p>
-                  {slotError && (
-                    <button
-                      type="button"
-                      onClick={() => loadSlots()}
-                      className="chip !py-1 text-xs hover:border-led"
-                    >
-                      Retry
-                    </button>
-                  )}
+          {isMovieTicket ? (
+            <div className="mt-4">
+              {loadingMovies && (
+                <p className="flex items-center gap-2 text-sm text-ink-muted">
+                  <Loader2 className="size-4 animate-spin" aria-hidden /> Loading
+                  upcoming screenings…
+                </p>
+              )}
+              {moviesError && (
+                <div className="flex flex-wrap items-center gap-3 text-sm text-led">
+                  <p>{moviesError}</p>
+                  <button
+                    type="button"
+                    onClick={() => loadMovies()}
+                    className="chip !py-1 text-xs hover:border-led"
+                  >
+                    Retry
+                  </button>
                 </div>
               )}
-              {slots && slots.length > 0 && (
-                <div className="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-5">
-                  {slots.map((s) => (
+              {!loadingMovies && !moviesError && movies && movies.length === 0 && (
+                <p className="text-sm text-ink-muted">
+                  No scheduled movie screenings are posted yet. Pick{" "}
+                  <button
+                    type="button"
+                    onClick={() => selectPlan("movie-show")}
+                    className="link text-ink"
+                  >
+                    Private screening (your pick)
+                  </button>{" "}
+                  to book the room for your group anytime.
+                </p>
+              )}
+              {movies && movies.length > 0 && (
+                <div className="grid gap-3">
+                  {movies.map((m) => {
+                    const active = movieId === m.id;
+                    const dateText = new Date(
+                      `${m.date}T00:00:00`,
+                    ).toLocaleDateString("en-IN", {
+                      weekday: "short",
+                      day: "numeric",
+                      month: "short",
+                    });
+                    return (
+                      <button
+                        key={m.id}
+                        type="button"
+                        disabled={!m.bookable}
+                        aria-pressed={active}
+                        onClick={() => setMovieId(m.id)}
+                        className={`rounded-xl border p-4 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-45 ${
+                          active
+                            ? "border-led bg-led/[0.08]"
+                            : "border-line hover:border-ink-muted"
+                        }`}
+                      >
+                        <div className="flex flex-wrap items-start justify-between gap-2">
+                          <div>
+                            {m.series && (
+                              <span className="inline-block rounded-full border border-line px-2 py-0.5 text-[11px] uppercase tracking-wider text-led">
+                                {m.series}
+                              </span>
+                            )}
+                            <h3 className="mt-1 font-display text-lg font-semibold">
+                              {m.title}
+                            </h3>
+                          </div>
+                          <span className="font-display text-lg font-semibold text-led">
+                            {inr(m.price)}/seat
+                          </span>
+                        </div>
+                        {m.description && (
+                          <p className="mt-1 text-sm text-ink-muted">
+                            {m.description}
+                          </p>
+                        )}
+                        <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-muted">
+                          <span>
+                            {dateText} · {formatRange(m.startHour, m.hours)}
+                          </span>
+                          <span
+                            className={
+                              m.seatsLeft > 0 ? "text-ink" : "text-carrom"
+                            }
+                          >
+                            {m.seatsLeft > 0
+                              ? `${m.seatsLeft} of ${m.seats} seats left`
+                              : "Sold out"}
+                          </span>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+              {selectedMovie && selectedMovie.bookable && (
+                <div className="mt-6">
+                  <Stepper
+                    label="Seats"
+                    value={persons}
+                    min={1}
+                    max={Math.max(1, selectedMovie.seatsLeft)}
+                    onChange={setPersons}
+                    suffix={persons === 1 ? "seat" : "seats"}
+                  />
+                </div>
+              )}
+            </div>
+          ) : (
+            <>
+              <div
+                className="mt-4 flex gap-2 overflow-x-auto pb-2"
+                role="listbox"
+                aria-label="Date"
+              >
+                {days.map((d) => {
+                  const ok = allowed(d);
+                  const [, m, dd] = d.split("-");
+                  return (
                     <button
-                      key={s.hour}
+                      key={d}
                       type="button"
-                      disabled={!s.available}
-                      aria-pressed={slot === s.hour}
-                      onClick={() => setSlot(s.hour)}
-                      className={`rounded-lg border px-2 py-2.5 text-center text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:line-through disabled:opacity-35 ${
-                        slot === s.hour
-                          ? "border-led bg-led text-ink-dark"
+                      role="option"
+                      aria-selected={d === date}
+                      disabled={!ok}
+                      onClick={() => setDate(d)}
+                      className={`grid min-w-[4.2rem] shrink-0 place-items-center rounded-lg border px-2 py-2 transition-colors disabled:cursor-not-allowed disabled:opacity-30 ${
+                        d === date
+                          ? "border-led bg-led/[0.08]"
                           : "border-line hover:border-ink-muted"
                       }`}
                     >
-                      {formatHour(s.hour)}
+                      <span className="text-xs text-ink-muted">
+                        {d === today ? "Today" : DAY[weekdayOf(d)]}
+                      </span>
+                      <span className="font-display text-lg font-semibold">
+                        {Number(dd)}
+                      </span>
+                      <span className="text-xs text-ink-muted">
+                        {new Date(2000, Number(m) - 1, 1).toLocaleString(
+                          "en-IN",
+                          {
+                            month: "short",
+                          },
+                        )}
+                      </span>
                     </button>
-                  ))}
+                  );
+                })}
+              </div>
+              <label className="mt-3 inline-flex items-center gap-3 text-sm text-ink-muted">
+                Another date
+                <input
+                  type="date"
+                  className="input !w-auto !py-1.5"
+                  min={today}
+                  max={addDays(today, 90)}
+                  value={date}
+                  onChange={(e) => e.target.value && setDate(e.target.value)}
+                />
+              </label>
+
+              <div className="mt-6 flex flex-wrap gap-6">
+                {plan.unit !== "per_hour" && plan.unit !== "per_booking" ? (
+                  <Stepper
+                    label={persLabel}
+                    value={persons}
+                    min={plan.minPersons ?? 1}
+                    max={plan.maxPersons ?? 20}
+                    onChange={setPersons}
+                    suffix={persons === 1 ? "person" : "people"}
+                  />
+                ) : (
+                  <Stepper
+                    label="Guests (for our prep)"
+                    value={persons}
+                    min={plan.minPersons ?? 1}
+                    max={plan.maxPersons ?? 20}
+                    onChange={setPersons}
+                    suffix={persons === 1 ? "guest" : "guests"}
+                  />
+                )}
+                {plan.mode === "slot" && !plan.fixedHours && (
+                  <Stepper
+                    label="Duration"
+                    value={hours}
+                    min={plan.minHours ?? 1}
+                    max={plan.maxHours ?? 8}
+                    onChange={setHours}
+                    suffix={hours === 1 ? "hour" : "hours"}
+                  />
+                )}
+                {plan.unit === "per_person_month" && (
+                  <Stepper
+                    label="Months"
+                    value={months}
+                    min={1}
+                    max={12}
+                    onChange={setMonths}
+                    suffix={months === 1 ? "month" : "months"}
+                  />
+                )}
+              </div>
+
+              {plan.mode === "slot" && (
+                <div className="mt-7">
+                  <h3 className="label flex items-center gap-2">
+                    Start time{" "}
+                    {plan.fixedHours ? `(${plan.fixedHours}-hour slot)` : ""}
+                    {loadingSlots && (
+                      <Loader2
+                        className="size-4 animate-spin text-ink-muted"
+                        aria-label="Loading slots"
+                      />
+                    )}
+                  </h3>
+                  {slotNote && (
+                    <div className="mt-2 flex flex-wrap items-center gap-3">
+                      <p className="text-sm text-led">{slotNote}</p>
+                      {slotError && (
+                        <button
+                          type="button"
+                          onClick={() => loadSlots()}
+                          className="chip !py-1 text-xs hover:border-led"
+                        >
+                          Retry
+                        </button>
+                      )}
+                    </div>
+                  )}
+                  {availableSlots.length > 0 && (
+                    <div className="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-5">
+                      {availableSlots.map((s) => (
+                        <button
+                          key={s.hour}
+                          type="button"
+                          aria-pressed={slot === s.hour}
+                          onClick={() => setSlot(s.hour)}
+                          className={`rounded-lg border px-2 py-2.5 text-center text-sm font-medium transition-colors ${
+                            slot === s.hour
+                              ? "border-led bg-led text-ink-dark"
+                              : "border-line hover:border-ink-muted"
+                          }`}
+                        >
+                          {formatHour(s.hour)}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                  {slots &&
+                    slots.length > 0 &&
+                    availableSlots.length === 0 &&
+                    !slotNote && (
+                      <p className="mt-3 text-sm text-ink-muted">
+                        No free slots left on this day. Try the next date.
+                      </p>
+                    )}
                 </div>
               )}
-              {slots &&
-                slots.length > 0 &&
-                slots.every((s) => !s.available) &&
-                !slotNote && (
-                  <p className="mt-3 text-sm text-ink-muted">
-                    No free slots left on this day. Try the next date.
-                  </p>
-                )}
-            </div>
+            </>
           )}
         </fieldset>
 
@@ -632,12 +854,22 @@ export function BookingWidget({ initialPlan }: { initialPlan?: string }) {
           <h2 className="t-h3 mt-1">{service.name}</h2>
           <p className="text-ink-muted">{plan.label}</p>
           <dl className="mt-5 grid gap-2 text-[0.95rem]">
+            {isMovieTicket && selectedMovie && (
+              <div className="flex justify-between gap-4">
+                <dt className="text-ink-muted">Movie</dt>
+                <dd className="text-right font-medium">
+                  {selectedMovie.title}
+                </dd>
+              </div>
+            )}
             <div className="flex justify-between gap-4">
               <dt className="text-ink-muted">
                 {plan.mode === "package" ? "Starts" : "Date"}
               </dt>
               <dd>
-                {new Date(`${date}T00:00:00`).toLocaleDateString("en-IN", {
+                {new Date(
+                  `${isMovieTicket && selectedMovie ? selectedMovie.date : date}T00:00:00`,
+                ).toLocaleDateString("en-IN", {
                   weekday: "short",
                   day: "numeric",
                   month: "short",
@@ -648,12 +880,23 @@ export function BookingWidget({ initialPlan }: { initialPlan?: string }) {
               <div className="flex justify-between gap-4">
                 <dt className="text-ink-muted">Time</dt>
                 <dd>
-                  {slot != null ? formatRange(slot, q.hours) : "Pick a slot"}
+                  {isMovieTicket
+                    ? selectedMovie
+                      ? formatRange(
+                          selectedMovie.startHour,
+                          selectedMovie.hours,
+                        )
+                      : "Pick a movie"
+                    : slot != null
+                      ? formatRange(slot, q.hours)
+                      : "Pick a slot"}
                 </dd>
               </div>
             )}
             <div className="flex justify-between gap-4">
-              <dt className="text-ink-muted">{persLabel}</dt>
+              <dt className="text-ink-muted">
+                {isMovieTicket ? "Seats" : persLabel}
+              </dt>
               <dd>{q.persons}</dd>
             </div>
           </dl>

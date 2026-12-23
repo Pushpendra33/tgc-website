@@ -171,7 +171,7 @@ export const services: Service[] = [
         price: 100,
         unit: "per_person_hour",
         mode: "slot",
-        claims: [CENTRE_SHARED],
+        claims: [CENTRE],
         minHours: 1,
         maxHours: 4,
         minPersons: 1,
@@ -315,8 +315,28 @@ export const services: Service[] = [
     emoji: "🍿",
     plans: [
       {
+        id: "movie-ticket",
+        label: "Scheduled movie (per seat)",
+        price: 100,
+        unit: "per_person",
+        mode: "slot",
+        claims: [CENTRE, SCREEN, ALL_DESKS],
+        fixedHours: 3,
+        minPersons: 1,
+        maxPersons: 20,
+        open: 6,
+        close: 23,
+        includes: [
+          "Scheduled Marvel / feature screening at TGC",
+          "Big projector screen + room-filling sound",
+          "Air-conditioned seating",
+          "Email & calendar reminder before showtime",
+        ],
+        note: "Pick an upcoming movie uploaded by TGC, select seats and get an instant reminder.",
+      },
+      {
         id: "movie-show",
-        label: "Private screening",
+        label: "Private screening (your pick)",
         price: 200,
         unit: "per_person",
         mode: "slot",
@@ -416,39 +436,39 @@ export const GST_PERCENT = Number(process.env.NEXT_PUBLIC_GST_PERCENT || 0);
 
 export function quote(
   plan: Plan,
-  input: { hours?: number; persons?: number; months?: number },
+  input: { hours?: number; persons?: number; months?: number; unitPriceOverride?: number },
 ): Quote {
   const hours = planHours(plan, input.hours);
   const persons = planPersons(plan, input.persons);
   const months = Math.max(1, Math.min(12, Math.round(input.months ?? 1)));
   let subtotal = 0;
-  let unitPrice = plan.price;
+  let unitPrice = input.unitPriceOverride ?? plan.price;
   let lineLabel = "";
   switch (plan.unit) {
     case "per_person_hour":
-      subtotal = plan.price * persons * hours;
-      lineLabel = `₹${plan.price} × ${persons} ${persons > 1 ? "people" : "person"} × ${hours} hr`;
+      subtotal = unitPrice * persons * hours;
+      lineLabel = `₹${unitPrice} × ${persons} ${persons > 1 ? "people" : "person"} × ${hours} hr`;
       break;
     case "per_hour":
-      subtotal = plan.price * hours;
-      lineLabel = `₹${plan.price} × ${hours} hr`;
+      subtotal = unitPrice * hours;
+      lineLabel = `₹${unitPrice} × ${hours} hr`;
       break;
     case "per_person":
-      unitPrice = perPersonPrice(plan, persons);
+      unitPrice = input.unitPriceOverride ?? perPersonPrice(plan, persons);
       subtotal = unitPrice * persons;
-      lineLabel = `₹${unitPrice} × ${persons} people`;
+      lineLabel = `₹${unitPrice} × ${persons} ${persons > 1 ? "people" : "person"}`;
       break;
     case "per_booking":
-      subtotal = plan.price;
-      lineLabel = `Flat ₹${plan.price} for ${hours} hours`;
+      subtotal = unitPrice;
+      lineLabel = `Flat ₹${unitPrice} for ${hours} hours`;
       break;
     case "per_person_month":
-      subtotal = plan.price * persons * months;
-      lineLabel = `₹${plan.price} × ${persons} ${persons > 1 ? "people" : "person"} × ${months} month${months > 1 ? "s" : ""}`;
+      subtotal = unitPrice * persons * months;
+      lineLabel = `₹${unitPrice} × ${persons} ${persons > 1 ? "people" : "person"} × ${months} month${months > 1 ? "s" : ""}`;
       break;
     case "per_person_day":
-      subtotal = plan.price * persons;
-      lineLabel = `₹${plan.price} × ${persons} ${persons > 1 ? "people" : "person"} (full day)`;
+      subtotal = unitPrice * persons;
+      lineLabel = `₹${unitPrice} × ${persons} ${persons > 1 ? "people" : "person"} (full day)`;
       break;
   }
   const tax = Math.round((subtotal * GST_PERCENT) / 100);

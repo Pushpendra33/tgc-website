@@ -11,6 +11,7 @@ export const dynamic = "force-dynamic";
 
 const Body = z.object({
   planId: z.string().min(1),
+  movieId: z.string().optional(),
   date: z.string().refine(isValidDate, "Pick a valid date."),
   startHour: z.number().int().min(0).max(23).nullable().optional(),
   hours: z.number().int().min(1).max(12).optional(),
@@ -58,29 +59,85 @@ export async function POST(req: Request) {
     );
   }
 
-  const today = istNow().date;
-  if (input.date < today || input.date > addDays(today, 90)) {
-    return NextResponse.json(
-      { error: "Bookings open up to 90 days ahead." },
-      { status: 400 },
+  const nowIst = istNow();
+  const today = nowIst.date;
+  let bookingDate = input.date;
+  let bookingStartHour = plan.mode === "slot" ? (input.startHour ?? null) : null;
+  let bookingHours = input.hours;
+  let unitPriceOverride: number | undefined;
+  let movieId: string | undefined;
+  let movieTitle: string | undefined;
+
+  if (plan.id === "movie-ticket") {
+    if (!input.movieId)
+      return NextResponse.json(
+        { error: "Pick a movie screening first." },
+        { status: 400 },
+      );
+    const r = repo();
+    const movie = await r.getMovie(input.movieId);
+    if (!movie)
+      return NextResponse.json(
+        { error: "That movie screening is no longer listed." },
+        { status: 404 },
+      );
+    if (
+      movie.date < today ||
+      (movie.date === today && movie.startHour <= nowIst.hour)
+    ) {
+      return NextResponse.json(
+        { error: "Showtime for this movie has already started." },
+        { status: 400 },
+      );
+    }
+    const requestedPersons = Math.max(
+      plan.minPersons ?? 1,
+      Math.min(plan.maxPersons ?? 20, Math.round(input.persons ?? 1)),
     );
-  }
-  if (!planAllowsDate(plan, input.date)) {
-    return NextResponse.json(
-      { error: "This plan isn't available on that day." },
-      { status: 400 },
-    );
+    const active = await r.activeBookingsForMovie(movie.id);
+    const takenSeats = active.reduce((sum, b) => sum + b.persons, 0);
+    if (takenSeats + requestedPersons > movie.seats) {
+      const left = Math.max(0, movie.seats - takenSeats);
+      return NextResponse.json(
+        {
+          error:
+            left > 0
+              ? `Only ${left} seat${left === 1 ? "" : "s"} left for ${movie.title}.`
+              : `House full for ${movie.title}.`,
+        },
+        { status: 409 },
+      );
+    }
+    bookingDate = movie.date;
+    bookingStartHour = movie.startHour;
+    bookingHours = movie.hours;
+    unitPriceOverride = movie.price;
+    movieId = movie.id;
+    movieTitle = movie.title;
+  } else {
+    if (bookingDate < today || bookingDate > addDays(today, 90)) {
+      return NextResponse.json(
+        { error: "Bookings open up to 90 days ahead." },
+        { status: 400 },
+      );
+    }
+    if (!planAllowsDate(plan, bookingDate)) {
+      return NextResponse.json(
+        { error: "This plan isn't available on that day." },
+        { status: 400 },
+      );
+    }
   }
 
-  const q = quote(plan, input);
-  if (plan.mode === "slot") {
-    if (input.startHour == null)
+  const q = quote(plan, { ...input, hours: bookingHours, unitPriceOverride });
+  if (plan.mode === "slot" && !movieId) {
+    if (bookingStartHour == null)
       return NextResponse.json(
         { error: "Pick a start time." },
         { status: 400 },
       );
     if (
-      !(await isSlotFree(plan, input.date, input.startHour, q.hours, q.persons))
+      !(await isSlotFree(plan, bookingDate, bookingStartHour, q.hours, q.persons))
     ) {
       return NextResponse.json(
         { error: "Someone just took that slot. Pick another time." },
@@ -96,11 +153,11 @@ export async function POST(req: Request) {
     serviceId: service.id,
     serviceName: service.name,
     planId: plan.id,
-    planLabel: plan.label,
+    planLabel: movieTitle ? `${plan.label} (${movieTitle})` : plan.label,
     mode: plan.mode,
     claims: plan.claims,
-    date: input.date,
-    startHour: plan.mode === "slot" ? input.startHour! : null,
+    date: bookingDate,
+    startHour: plan.mode === "slot" ? bookingStartHour : null,
     hours: q.hours,
     persons: q.persons,
     months:
@@ -113,6 +170,7 @@ export async function POST(req: Request) {
     accessToken: newToken(),
     holdUntil: new Date(now.getTime() + HOLD_MINUTES * 60000).toISOString(),
     createdAt: now.toISOString(),
+    ...(movieId ? { movieId, movieTitle } : {}),
     notifications: [],
   };
 

@@ -37,7 +37,23 @@ export interface Booking {
   holdUntil: string; // ISO; pending bookings stop blocking slots after this
   createdAt: string;
   confirmedAt?: string;
+  reminderSentAt?: string;
+  movieId?: string;
+  movieTitle?: string;
   notifications: NotificationLog[];
+}
+
+export interface MovieScreening {
+  id: string; // MOV-261223-AB12
+  title: string;
+  series?: string;
+  description?: string;
+  date: string; // YYYY-MM-DD
+  startHour: number;
+  hours: number;
+  price: number; // INR per seat
+  seats: number;
+  createdAt: string;
 }
 
 export interface Enquiry {
@@ -64,12 +80,19 @@ export interface Repo {
   insertEnquiry(e: Enquiry): Promise<void>;
   listEnquiries(limit?: number): Promise<Enquiry[]>;
   pushNotification(id: string, log: NotificationLog): Promise<void>;
+  insertMovie(m: MovieScreening): Promise<void>;
+  getMovie(id: string): Promise<MovieScreening | null>;
+  listMovies(fromDate?: string): Promise<MovieScreening[]>;
+  moviesOnDate(date: string): Promise<MovieScreening[]>;
+  deleteMovie(id: string): Promise<boolean>;
+  activeBookingsForMovie(movieId: string): Promise<Booking[]>;
+  bookingsForReminderDate(date: string): Promise<Booking[]>;
 }
 
 // ── MongoDB ──────────────────────────────────────────────────────────
 const g = globalThis as unknown as {
   __tgcMongo?: Promise<MongoClient>;
-  __tgcMem?: { bookings: Map<string, Booking>; enquiries: Enquiry[] };
+  __tgcMem?: { bookings: Map<string, Booking>; enquiries: Enquiry[]; movies: Map<string, MovieScreening> };
 };
 
 async function mongoDb(): Promise<Db> {
@@ -88,7 +111,10 @@ async function mongoDb(): Promise<Db> {
           db.collection("bookings").createIndex({ id: 1 }, { unique: true }),
           db.collection("bookings").createIndex({ "claims.resource": 1, date: 1, status: 1 }),
           db.collection("bookings").createIndex({ "razorpay.orderId": 1 }),
+          db.collection("bookings").createIndex({ movieId: 1, status: 1 }),
           db.collection("enquiries").createIndex({ createdAt: -1 }),
+          db.collection("movies").createIndex({ id: 1 }, { unique: true }),
+          db.collection("movies").createIndex({ date: 1, startHour: 1 }),
         ]).catch(() => undefined);
         return client;
       })
@@ -145,11 +171,41 @@ const mongoRepo: Repo = {
   async pushNotification(id, log) {
     await (await mongoDb()).collection<Booking>("bookings").updateOne({ id }, { $push: { notifications: log } });
   },
+  async insertMovie(m) {
+    await (await mongoDb()).collection<MovieScreening>("movies").insertOne({ ...m });
+  },
+  async getMovie(id) {
+    return (await mongoDb()).collection<MovieScreening>("movies").findOne({ id }, noId);
+  },
+  async listMovies(fromDate) {
+    const query = fromDate ? { date: { $gte: fromDate } } : {};
+    return (await mongoDb()).collection<MovieScreening>("movies").find(query, noId).sort({ date: 1, startHour: 1 }).limit(100).toArray();
+  },
+  async moviesOnDate(date) {
+    return (await mongoDb()).collection<MovieScreening>("movies").find({ date }, noId).sort({ startHour: 1 }).toArray();
+  },
+  async deleteMovie(id) {
+    const res = await (await mongoDb()).collection<MovieScreening>("movies").deleteOne({ id });
+    return res.deletedCount > 0;
+  },
+  async activeBookingsForMovie(movieId) {
+    const now = new Date().toISOString();
+    return (await mongoDb())
+      .collection<Booking>("bookings")
+      .find({ movieId, $or: [{ status: "confirmed" }, { status: "pending", holdUntil: { $gt: now } }] }, noId)
+      .toArray();
+  },
+  async bookingsForReminderDate(date) {
+    return (await mongoDb())
+      .collection<Booking>("bookings")
+      .find({ date, status: "confirmed", reminderSentAt: { $exists: false } }, noId)
+      .toArray();
+  },
 };
 
 // ── In-memory (local dev without MongoDB only) ───────────────────────
 function mem() {
-  if (!g.__tgcMem) g.__tgcMem = { bookings: new Map(), enquiries: [] };
+  if (!g.__tgcMem) g.__tgcMem = { bookings: new Map(), enquiries: [], movies: new Map() };
   return g.__tgcMem;
 }
 
@@ -191,6 +247,38 @@ const memoryRepo: Repo = {
   },
   async pushNotification(id, log) {
     mem().bookings.get(id)?.notifications.push(log);
+  },
+  async insertMovie(m) {
+    mem().movies.set(m.id, structuredClone(m));
+  },
+  async getMovie(id) {
+    const m = mem().movies.get(id);
+    return m ? structuredClone(m) : null;
+  },
+  async listMovies(fromDate) {
+    return [...mem().movies.values()]
+      .filter((m) => !fromDate || m.date >= fromDate)
+      .sort((a, b) => a.date.localeCompare(b.date) || a.startHour - b.startHour)
+      .slice(0, 100)
+      .map((m) => structuredClone(m));
+  },
+  async moviesOnDate(date) {
+    return [...mem().movies.values()]
+      .filter((m) => m.date === date)
+      .sort((a, b) => a.startHour - b.startHour)
+      .map((m) => structuredClone(m));
+  },
+  async deleteMovie(id) {
+    return mem().movies.delete(id);
+  },
+  async activeBookingsForMovie(movieId) {
+    const now = new Date().toISOString();
+    return [...mem().bookings.values()].filter(
+      (b) => b.movieId === movieId && (b.status === "confirmed" || (b.status === "pending" && b.holdUntil > now)),
+    );
+  },
+  async bookingsForReminderDate(date) {
+    return [...mem().bookings.values()].filter((b) => b.date === date && b.status === "confirmed" && !b.reminderSentAt);
   },
 };
 

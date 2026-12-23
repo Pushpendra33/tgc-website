@@ -19,9 +19,9 @@ export const metadata: Metadata = pageMetadata({
 export default async function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ plan?: string }>;
+  searchParams: Promise<{ plan?: string; movie?: string }>;
 }) {
-  const { plan } = await searchParams;
+  const { plan, movie } = await searchParams;
   return (
     <section className="wrap py-10 md:py-14">
       <Breadcrumbs items={[{ name: "Book", path: "/book" }]} />
@@ -39,7 +39,7 @@ export default async function Page({
         .
       </p>
       <div className="mt-10">
-        <BookingWidget initialPlan={plan} />
+        <BookingWidget initialPlan={plan} initialMovie={movie} />
       </div>
     </section>
   );

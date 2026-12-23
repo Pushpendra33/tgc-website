@@ -7,7 +7,7 @@ import { PrintButton } from "@/components/booking/PrintButton";
 import logoLight from "../../../../public/brand/tgc-logo-wordmark-light.png";
 import logoDark from "../../../../public/brand/tgc-logo-wordmark-dark.png";
 import { repo } from "@/lib/db";
-import { whenText } from "@/lib/notify/templates";
+import { googleCalendarUrl, whenText } from "@/lib/notify/templates";
 import { inr } from "@/lib/services";
 import { fullAddress, site } from "@/lib/site";
 import { formatDate } from "@/lib/time";
@@ -31,6 +31,7 @@ export default async function Page({
   if (!b || !t || b.accessToken !== t) notFound();
   const paid = b.status === "confirmed";
   const failed = b.status === "failed";
+  const calUrl = paid ? googleCalendarUrl(b) : null;
 
   return (
     <section className="wrap max-w-3xl py-12 md:py-16">
@@ -98,8 +99,16 @@ export default async function Page({
           <dl className="mt-8 grid gap-x-8 gap-y-4 sm:grid-cols-2">
             {[
               ["Space", `${b.serviceName} - ${b.planLabel}`],
+              ...(b.movieTitle ? [["Movie", b.movieTitle]] : []),
               ["When", whenText(b)],
-              [b.mode === "package" ? "Members" : "Guests", String(b.persons)],
+              [
+                b.movieTitle
+                  ? "Seats"
+                  : b.mode === "package"
+                    ? "Members"
+                    : "Guests",
+                String(b.persons),
+              ],
               ["Booked by", `${b.customer.name}`],
               ["Phone", b.customer.phone],
               ["Email", b.customer.email],
@@ -150,6 +159,16 @@ export default async function Page({
 
       <div className="no-print mt-6 flex flex-wrap gap-3">
         <PrintButton />
+        {calUrl && (
+          <a
+            href={calUrl}
+            target="_blank"
+            rel="noopener"
+            className="btn btn-led"
+          >
+            Add to Google Calendar (2h reminder)
+          </a>
+        )}
         <a
           href={site.mapsUrl}
           target="_blank"

@@ -57,13 +57,34 @@ function detailTableHtml(rows: [string, string][]): string {
   </table>`;
 }
 
+export function googleCalendarUrl(b: Booking): string | null {
+  if (b.mode !== "slot" || b.startHour == null) return null;
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const toUtc = (h: number) => {
+    const [y, m, d] = b.date.split("-").map(Number);
+    const dt = new Date(Date.UTC(y, m - 1, d, h, 0) - 330 * 60000);
+    return `${dt.getUTCFullYear()}${pad(dt.getUTCMonth() + 1)}${pad(dt.getUTCDate())}T${pad(dt.getUTCHours())}${pad(dt.getUTCMinutes())}00Z`;
+  };
+  const title = b.movieTitle ? `🎬 ${b.movieTitle} at TGC Jaipur` : `${b.serviceName} at TGC Jaipur (${b.id})`;
+  const params = new URLSearchParams({
+    action: "TEMPLATE",
+    text: title,
+    dates: `${toUtc(b.startHour)}/${toUtc(b.startHour + b.hours)}`,
+    location: locationText(),
+    details: `${b.planLabel} · ${b.persons} seat(s)/guest(s) · Booking ${b.id}\nReceipt: ${receiptUrl(b)}`,
+  });
+  return `https://calendar.google.com/calendar/render?${params.toString()}`;
+}
+
 export function bookingEmail(b: Booking) {
-  const subject = `Booking confirmed · ${b.serviceName} · ${b.id}`;
+  const subject = b.movieTitle ? `🎬 Ticket confirmed · ${b.movieTitle} · ${b.id}` : `Booking confirmed · ${b.serviceName} · ${b.id}`;
+  const calUrl = googleCalendarUrl(b);
   const rows: [string, string][] = [
     ["Booking ID", b.id],
+    ...(b.movieTitle ? [["Movie", b.movieTitle] as [string, string]] : []),
     ["Space", `${b.serviceName} - ${b.planLabel}`],
     ["When", whenText(b)],
-    [b.mode === "package" ? "Members" : "Guests", String(b.persons)],
+    [b.mode === "package" ? "Members" : b.movieTitle ? "Seats" : "Guests", String(b.persons)],
     ["Name", b.customer.name],
     ["Phone", b.customer.phone],
   ];
@@ -83,8 +104,8 @@ export function bookingEmail(b: Booking) {
   <p style="font-size:12px;color:#888;margin:8px 0 0">Payment ID: ${esc(b.razorpay?.paymentId || "-")} · Paid via Razorpay</p>
   <h2 style="font-size:16px;margin:26px 0 8px">Getting here</h2>
   <p style="margin:0;font-size:14px;line-height:1.6">${esc(locationText())}<br/>${supportLinksHtml()}</p>
-  <p style="margin:24px 0 0"><a href="${receiptUrl(b)}" style="display:inline-block;background:#24d2f8;color:#1c1d21;text-decoration:none;padding:12px 20px;border-radius:8px;font-weight:700">View or download receipt</a></p>
-  <p style="font-size:12px;color:#888;margin:24px 0 0;line-height:1.6">Need to reschedule? Reply to this email or message us at least 12 hours before your slot. Calendar invite attached.</p>`,
+  <p style="margin:24px 0 0"><a href="${receiptUrl(b)}" style="display:inline-block;background:#24d2f8;color:#1c1d21;text-decoration:none;padding:12px 20px;border-radius:8px;font-weight:700">View or download receipt</a>${calUrl ? `<a href="${calUrl}" style="display:inline-block;margin-left:10px;background:#17181b;color:#ffffff;text-decoration:none;padding:12px 18px;border-radius:8px;font-weight:600">Add to Google Calendar</a>` : ""}</p>
+  <p style="font-size:12px;color:#888;margin:24px 0 0;line-height:1.6">Need to reschedule? Reply to this email or message us at least 12 hours before your slot. Calendar invite (with 2-hour reminder) attached.</p>`,
   );
 
   const text = `Booking confirmed - ${b.id}
@@ -140,6 +161,33 @@ Customer: ${b.customer.name} | ${b.customer.phone} | ${b.customer.email}
 Amount: ${inr(b.amount)}
 Reason: ${reason || "Payment failed or cancelled"}`,
   };
+}
+
+export function bookingReminderEmail(b: Booking) {
+  const what = b.movieTitle ? `🎬 ${b.movieTitle}` : b.serviceName;
+  const subject = `Reminder: ${what} today at TGC · ${b.id}`;
+  const calUrl = googleCalendarUrl(b);
+  const rows: [string, string][] = [
+    ["Booking ID", b.id],
+    ...(b.movieTitle ? [["Movie", b.movieTitle] as [string, string]] : []),
+    ["Space", `${b.serviceName} - ${b.planLabel}`],
+    ["Showtime / Slot", whenText(b)],
+    [b.movieTitle ? "Seats" : "Guests", String(b.persons)],
+  ];
+  const html = emailShell(
+    "#24d2f8",
+    `<h1 style="margin:0 0 6px;font-size:22px">See you today, ${esc(b.customer.name.split(" ")[0])}!</h1>
+  <p style="margin:0 0 20px;color:#555;font-size:15px">Friendly reminder for your upcoming ${b.movieTitle ? "movie screening" : "slot"} at ${esc(site.name)}. Please arrive 10–15 minutes early.</p>
+  ${detailTableHtml(rows)}
+  <h2 style="font-size:16px;margin:26px 0 8px">Getting here</h2>
+  <p style="margin:0;font-size:14px;line-height:1.6">${esc(locationText())}<br/>${supportLinksHtml()}</p>
+  <p style="margin:24px 0 0"><a href="${receiptUrl(b)}" style="display:inline-block;background:#24d2f8;color:#1c1d21;text-decoration:none;padding:12px 20px;border-radius:8px;font-weight:700">Open pass &amp; receipt</a>${calUrl ? `<a href="${calUrl}" style="display:inline-block;margin-left:10px;background:#17181b;color:#ffffff;text-decoration:none;padding:12px 18px;border-radius:8px;font-weight:600">Google Calendar</a>` : ""}</p>`,
+  );
+  const text = `Reminder: ${what} today at TGC (${b.id})
+${whenText(b)} · ${b.persons} seat(s)/guest(s)
+Location: ${locationText()} - ${site.mapsUrl}
+Pass: ${receiptUrl(b)}`;
+  return { subject, html, text };
 }
 
 export function adminBookingEmail(b: Booking) {
@@ -203,6 +251,7 @@ export function ics(b: Booking): string | null {
     const dt = new Date(Date.UTC(y, m - 1, d, h, 0) - 330 * 60000);
     return `${dt.getUTCFullYear()}${pad(dt.getUTCMonth() + 1)}${pad(dt.getUTCDate())}T${pad(dt.getUTCHours())}${pad(dt.getUTCMinutes())}00Z`;
   };
+  const summary = b.movieTitle ? `🎬 ${b.movieTitle} at TGC (${b.id})` : `${b.serviceName} at TGC (${b.id})`;
   return [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
@@ -213,9 +262,14 @@ export function ics(b: Booking): string | null {
     `DTSTAMP:${ymd}T000000Z`,
     `DTSTART:${toUtc(b.startHour)}`,
     `DTEND:${toUtc(b.startHour + b.hours)}`,
-    `SUMMARY:${b.serviceName} at TGC (${b.id})`,
+    `SUMMARY:${summary}`,
     `LOCATION:${locationText().replace(/,/g, "\\,")}`,
     `DESCRIPTION:${b.planLabel} · ${b.persons} guest(s) · ${receiptUrl(b)}`,
+    "BEGIN:VALARM",
+    "ACTION:DISPLAY",
+    `DESCRIPTION:Reminder: ${summary}`,
+    "TRIGGER:-PT2H",
+    "END:VALARM",
     "END:VEVENT",
     "END:VCALENDAR",
   ].join("\r\n");

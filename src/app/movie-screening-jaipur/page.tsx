@@ -1,7 +1,13 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { ServiceLayout } from "@/components/sections/ServiceLayout";
+import { getUpcomingMoviesWithAvailability } from "@/lib/booking";
 import { img } from "@/lib/images";
 import { pageMetadata } from "@/lib/seo";
+import { inr } from "@/lib/services";
+import { formatRange } from "@/lib/time";
+
+export const dynamic = "force-dynamic";
 
 const path = "/movie-screening-jaipur";
 
@@ -20,7 +26,9 @@ export const metadata: Metadata = pageMetadata({
   ],
 });
 
-export default function Page() {
+export default async function Page() {
+  const movies = await getUpcomingMoviesWithAvailability().catch(() => []);
+
   return (
     <ServiceLayout
       path={path}
@@ -75,6 +83,95 @@ export default function Page() {
         primary: { href: "/book?plan=movie-show", label: "Book a screening" },
         secondary: { href: "/party-venue-jaipur", label: "Make it a party" },
       }}
-    />
+    >
+      <section
+        id="upcoming-movies"
+        className="scroll-mt-20 border-t border-line py-16 md:py-20"
+      >
+        <div className="wrap">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h2 className="t-h2">Now showing & upcoming movies</h2>
+              <p className="mt-2 text-ink-muted">
+                Daily Marvel & special screenings at TGC. Book per seat and
+                get a reminder before showtime.
+              </p>
+            </div>
+            <Link href="/book?plan=movie-ticket" className="btn btn-ghost">
+              Book movie seats
+            </Link>
+          </div>
+
+          {movies.length > 0 ? (
+            <ul className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {movies.map((m) => {
+                const dateText = new Date(
+                  `${m.date}T00:00:00`,
+                ).toLocaleDateString("en-IN", {
+                  weekday: "short",
+                  day: "numeric",
+                  month: "short",
+                });
+                return (
+                  <li key={m.id} className="panel flex flex-col justify-between p-6">
+                    <div>
+                      <div className="flex items-start justify-between gap-3">
+                        {m.series ? (
+                          <span className="inline-block rounded-full border border-line px-2.5 py-0.5 text-xs uppercase tracking-wider text-led">
+                            {m.series}
+                          </span>
+                        ) : (
+                          <span />
+                        )}
+                        <span className="font-display text-lg font-semibold text-led">
+                          {inr(m.price)}/seat
+                        </span>
+                      </div>
+                      <h3 className="t-h3 mt-3">{m.title}</h3>
+                      {m.description && (
+                        <p className="mt-2 text-sm text-ink-muted">
+                          {m.description}
+                        </p>
+                      )}
+                      <p className="mt-4 text-sm font-medium">
+                        {dateText} · {formatRange(m.startHour, m.hours)}
+                      </p>
+                      <p className="mt-1 text-xs text-ink-muted">
+                        {m.seatsLeft > 0
+                          ? `${m.seatsLeft} of ${m.seats} seats available`
+                          : "Sold out"}
+                      </p>
+                    </div>
+                    <div className="mt-5">
+                      {m.bookable ? (
+                        <Link
+                          href={`/book?plan=movie-ticket&movie=${m.id}`}
+                          className="btn btn-led w-full text-center"
+                        >
+                          Book seats
+                        </Link>
+                      ) : (
+                        <span className="btn btn-ghost w-full cursor-not-allowed text-center opacity-50">
+                          {m.seatsLeft <= 0 ? "Sold out" : "Booking closed"}
+                        </span>
+                      )}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <p className="mt-6 rounded-xl border border-line p-6 text-sm text-ink-muted">
+              No scheduled screenings are listed right now. Want to screen a
+              movie with your group?{" "}
+              <Link href="/book?plan=movie-show" className="link text-ink">
+                Book a private screening
+              </Link>{" "}
+              anytime.
+            </p>
+          )}
+        </div>
+      </section>
+    </ServiceLayout>
   );
 }
