@@ -31,6 +31,7 @@ export default async function Page({
   if (!b || !t || b.accessToken !== t) notFound();
   const paid = b.status === "confirmed";
   const failed = b.status === "failed";
+  const cancelled = b.status === "cancelled";
   const calUrl = paid ? googleCalendarUrl(b) : null;
 
   return (
@@ -56,6 +57,26 @@ export default async function Page({
               className="btn btn-led !py-2 text-sm"
             >
               Try booking again
+            </Link>
+          </div>
+        ) : cancelled ? (
+          <div className="flex flex-wrap items-center justify-between gap-3 text-carrom">
+            <div className="flex items-center gap-3">
+              <AlertTriangle className="size-7" aria-hidden />
+              <div>
+                <p className="font-display text-xl font-semibold">
+                  This booking was cancelled and the slot was released.
+                </p>
+                {b.cancelReason && (
+                  <p className="text-sm text-ink-muted">Reason: {b.cancelReason}</p>
+                )}
+              </div>
+            </div>
+            <Link
+              href={`/book?plan=${b.planId}`}
+              className="btn btn-led !py-2 text-sm"
+            >
+              Book another slot
             </Link>
           </div>
         ) : (
@@ -127,6 +148,14 @@ export default async function Page({
                 <td className="py-3">{b.lineLabel}</td>
                 <td className="py-3 text-right">{inr(b.subtotal)}</td>
               </tr>
+              {b.discount != null && b.discount > 0 && (
+                <tr className="border-b border-line text-led">
+                  <td className="py-3">
+                    Discount{b.couponCode ? ` (${b.couponCode})` : ""}
+                  </td>
+                  <td className="py-3 text-right">−{inr(b.discount)}</td>
+                </tr>
+              )}
               {b.tax > 0 && (
                 <tr className="border-b border-line">
                   <td className="py-3">GST</td>
@@ -144,9 +173,11 @@ export default async function Page({
             </tbody>
           </table>
           <p className="mt-2 text-sm text-ink-muted">
-            {b.razorpay?.paymentId
-              ? `Razorpay payment ${b.razorpay.paymentId}.`
-              : "Payment pending."}{" "}
+            {b.amount === 0
+              ? `100% waived via coupon${b.couponCode ? ` (${b.couponCode})` : ""}.`
+              : b.razorpay?.paymentId
+                ? `Razorpay payment ${b.razorpay.paymentId}.`
+                : "Payment pending."}{" "}
             Booked on {formatDate(b.createdAt.slice(0, 10))}.
           </p>
           {b.customer.notes && (

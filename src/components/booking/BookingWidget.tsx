@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Loader2, Minus, Plus } from "lucide-react";
+import { Loader2, Minus, Plus, Tag, X } from "lucide-react";
 import {
   findPlan,
   inr,
@@ -145,6 +145,17 @@ export function BookingWidget({
   });
   const [error, setError] = useState<string | null>(null);
   const [paying, setPaying] = useState(false);
+  const [couponInput, setCouponInput] = useState("");
+  const [checkedCouponCode, setCheckedCouponCode] = useState<string | null>(null);
+  const [appliedCoupon, setAppliedCoupon] = useState<{
+    code: string;
+    label: string;
+    discount: number;
+    tax: number;
+    total: number;
+  } | null>(null);
+  const [couponMsg, setCouponMsg] = useState<string | null>(null);
+  const [checkingCoupon, setCheckingCoupon] = useState(false);
   const [movies, setMovies] = useState<ScheduledMovie[] | null>(null);
   const [loadingMovies, setLoadingMovies] = useState(false);
   const [moviesError, setMoviesError] = useState<string | null>(null);
@@ -209,7 +220,15 @@ export function BookingWidget({
   );
   const allowed = (d: string) => !plan.days || plan.days.includes(weekdayOf(d));
 
+  const clearCoupon = useCallback(() => {
+    setCheckedCouponCode(null);
+    setAppliedCoupon(null);
+    setCouponInput("");
+    setCouponMsg(null);
+  }, []);
+
   const selectPlan = (nextPlanId: string) => {
+    clearCoupon();
     const next = findPlan(nextPlanId)?.plan;
     setPlanId(nextPlanId);
     if (!next) return;
@@ -232,6 +251,72 @@ export function BookingWidget({
     months,
     unitPriceOverride: selectedMovie?.price,
   });
+
+  const applyCoupon = useCallback(
+    async (rawCode?: string) => {
+      const code = (rawCode ?? couponInput).trim().toUpperCase();
+      if (!code) {
+        setCheckedCouponCode(null);
+        setAppliedCoupon(null);
+        setCouponMsg("Enter a coupon code.");
+        return;
+      }
+      setCheckingCoupon(true);
+      setCheckedCouponCode(code);
+      setCouponInput(code);
+      setCouponMsg(null);
+      try {
+        const res = await fetch("/api/coupons/validate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          cache: "no-store",
+          body: JSON.stringify({
+            code,
+            planId: plan.id,
+            movieId: isMovieTicket ? selectedMovie?.id : undefined,
+            hours: q.hours,
+            persons: q.persons,
+            months,
+          }),
+        });
+        const d = await res.json();
+        if (!res.ok) {
+          setAppliedCoupon(null);
+          setCouponMsg(
+            d.error || "Coupon code is invalid. Please remove it to continue.",
+          );
+          return;
+        }
+        setAppliedCoupon({
+          code: d.code,
+          label: d.label,
+          discount: d.discount,
+          tax: d.tax,
+          total: d.total,
+        });
+        setCouponMsg(null);
+      } catch {
+        setAppliedCoupon(null);
+        setCouponMsg("Could not verify coupon right now. Remove it or retry.");
+      } finally {
+        setCheckingCoupon(false);
+      }
+    },
+    [couponInput, plan.id, isMovieTicket, selectedMovie?.id, q.hours, q.persons, months],
+  );
+
+  const appliedCode = appliedCoupon?.code ?? null;
+  useEffect(() => {
+    if (!appliedCode) return;
+    void applyCoupon(appliedCode);
+    // Recompute an already-valid coupon when hours, guests/seats, months, or movie change within the same plan
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [appliedCode, isMovieTicket, selectedMovie?.id, q.hours, q.persons, months]);
+
+  const couponInvalid = Boolean(checkedCouponCode && !appliedCoupon && !checkingCoupon);
+  const finalDiscount = appliedCoupon?.discount ?? 0;
+  const finalTax = appliedCoupon ? appliedCoupon.tax : q.tax;
+  const finalTotal = appliedCoupon ? appliedCoupon.total : q.total;
 
   const [slotError, setSlotError] = useState(false);
   const slotCtrl = useRef<AbortController | null>(null);
@@ -288,6 +373,7 @@ export function BookingWidget({
       setLoadingSlots(false);
       return;
     }
+    setSlots(null);
     setLoadingSlots(true);
     const timer = setTimeout(() => {
       slotCtrl.current?.abort();
@@ -321,6 +407,12 @@ export function BookingWidget({
   async function pay(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+    if (couponInvalid) {
+      setError(
+        couponMsg || "Invalid coupon code. Please remove it to continue.",
+      );
+      return;
+    }
     if (!ready) {
       setError(
         isMovieTicket && (!selectedMovie || !selectedMovie.bookable)
@@ -339,6 +431,7 @@ export function BookingWidget({
         body: JSON.stringify({
           planId: plan.id,
           movieId: isMovieTicket ? selectedMovie?.id : undefined,
+          couponCode: appliedCoupon?.code,
           date: isMovieTicket && selectedMovie ? selectedMovie.date : date,
           startHour:
             isMovieTicket && selectedMovie ? selectedMovie.startHour : slot,
@@ -350,6 +443,11 @@ export function BookingWidget({
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Couldn't start the booking.");
+
+      if (data.free) {
+        router.push(`/booking/${data.bookingId}?t=${data.token}&new=1`);
+        return;
+      }
 
       const finish = async (payload: Record<string, unknown>) => {
         const v = await fetch("/api/bookings/verify", {
@@ -900,21 +998,106 @@ export function BookingWidget({
               <dd>{q.persons}</dd>
             </div>
           </dl>
-          <div className="mt-5 border-t border-line pt-4 text-[0.95rem]">
+          <div className="mt-5 border-t border-line pt-4">
+            {appliedCoupon ? (
+              <div className="rounded-lg border border-led/60 bg-led/10 p-3 text-xs">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 font-semibold text-ink">
+                    <Tag className="size-3.5 text-led" aria-hidden />
+                    {appliedCoupon.code} applied · {appliedCoupon.label}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={clearCoupon}
+                    className="inline-flex items-center gap-1 font-medium text-ink-muted hover:text-ink"
+                  >
+                    <X className="size-3.5" aria-hidden />
+                    Remove
+                  </button>
+                </div>
+                <p className="mt-1 text-led">
+                  You save {inr(appliedCoupon.discount)} on {service.name}.
+                </p>
+              </div>
+            ) : couponInvalid ? (
+              <div
+                role="alert"
+                className="rounded-lg border border-carrom/60 bg-carrom/10 p-3 text-xs"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <p className="font-semibold text-ink">Invalid coupon code</p>
+                    <p className="mt-1 text-ink-muted">
+                      {couponMsg || "Please remove it to continue."}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={clearCoupon}
+                    className="chip shrink-0 !border-carrom !py-1 text-xs text-carrom hover:bg-carrom/20"
+                  >
+                    Remove
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div>
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    placeholder="Coupon code (optional)"
+                    maxLength={24}
+                    aria-label="Coupon code"
+                    className="input !py-1.5 text-sm uppercase"
+                    value={couponInput}
+                    onChange={(e) => {
+                      setCouponInput(e.target.value.toUpperCase());
+                      if (couponMsg) setCouponMsg(null);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        void applyCoupon();
+                      }
+                    }}
+                  />
+                  <button
+                    type="button"
+                    disabled={checkingCoupon || !couponInput.trim()}
+                    onClick={() => void applyCoupon()}
+                    className="chip shrink-0 px-3 text-xs hover:!border-led disabled:opacity-45"
+                  >
+                    {checkingCoupon ? "…" : "Apply"}
+                  </button>
+                </div>
+                {couponMsg && (
+                  <p className="mt-1.5 text-xs text-carrom">{couponMsg}</p>
+                )}
+              </div>
+            )}
+          </div>
+
+          <div className="mt-4 border-t border-line pt-4 text-[0.95rem]">
             <div className="flex justify-between gap-4 text-ink-muted">
               <span>{q.lineLabel}</span>
               <span>{inr(q.subtotal)}</span>
             </div>
-            {q.tax > 0 && (
+            {finalDiscount > 0 && (
+              <div className="mt-1 flex justify-between gap-4 text-led">
+                <span>Discount ({appliedCoupon?.code})</span>
+                <span>−{inr(finalDiscount)}</span>
+              </div>
+            )}
+            {finalTax > 0 && (
               <div className="mt-1 flex justify-between gap-4 text-ink-muted">
                 <span>GST</span>
-                <span>{inr(q.tax)}</span>
+                <span>{inr(finalTax)}</span>
               </div>
             )}
             <div className="mt-3 flex items-baseline justify-between gap-4">
               <span className="font-display text-lg">Total</span>
               <span className="font-display text-3xl font-bold">
-                {inr(q.total)}
+                {inr(finalTotal)}
               </span>
             </div>
           </div>
@@ -934,11 +1117,18 @@ export function BookingWidget({
             {paying ? (
               <Loader2 className="size-5 animate-spin" aria-hidden />
             ) : null}
-            {paying ? "Opening payment…" : `Pay ${inr(q.total)}`}
+            {finalTotal === 0
+              ? paying
+                ? "Confirming…"
+                : "Confirm free booking"
+              : paying
+                ? "Opening payment…"
+                : `Pay ${inr(finalTotal)}`}
           </button>
           <p className="mt-3 text-center text-xs text-ink-muted">
-            UPI, cards and netbanking via Razorpay. Your slot is held for 15
-            minutes while you pay.
+            {finalTotal === 0
+              ? "100% covered by coupon. Instant booking confirmation."
+              : "UPI, cards and netbanking via Razorpay. Your slot is held for 15 minutes while you pay."}
           </p>
         </div>
       </aside>

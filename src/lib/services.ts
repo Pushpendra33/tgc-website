@@ -171,7 +171,7 @@ export const services: Service[] = [
         price: 100,
         unit: "per_person_hour",
         mode: "slot",
-        claims: [CENTRE],
+        claims: [CENTRE, SCREEN, ALL_DESKS],
         minHours: 1,
         maxHours: 4,
         minPersons: 1,
@@ -216,7 +216,7 @@ export const services: Service[] = [
         price: 800,
         unit: "per_hour",
         mode: "slot",
-        claims: [SCREEN, CENTRE],
+        claims: [SCREEN, CENTRE, ALL_DESKS],
         minHours: 1,
         maxHours: 6,
         maxPersons: 6,
@@ -233,7 +233,7 @@ export const services: Service[] = [
         price: 1500,
         unit: "per_hour",
         mode: "slot",
-        claims: [SCREEN, CENTRE],
+        claims: [SCREEN, CENTRE, ALL_DESKS],
         minHours: 1,
         maxHours: 6,
         maxPersons: 6,
@@ -250,7 +250,7 @@ export const services: Service[] = [
         price: 3000,
         unit: "per_hour",
         mode: "slot",
-        claims: [SCREEN, CENTRE],
+        claims: [SCREEN, CENTRE, ALL_DESKS],
         minHours: 1,
         maxHours: 6,
         maxPersons: 6,
@@ -277,7 +277,7 @@ export const services: Service[] = [
         price: 1000,
         unit: "per_hour",
         mode: "slot",
-        claims: [CENTRE, SCREEN],
+        claims: [CENTRE, SCREEN, ALL_DESKS],
         minHours: 1,
         maxHours: 5,
         maxPersons: 20,
@@ -294,7 +294,7 @@ export const services: Service[] = [
         price: 4000,
         unit: "per_booking",
         mode: "slot",
-        claims: [CENTRE, SCREEN],
+        claims: [CENTRE, SCREEN, ALL_DESKS],
         fixedHours: 6,
         minPersons: 10,
         maxPersons: 20,
@@ -371,7 +371,7 @@ export const services: Service[] = [
         price: 500,
         unit: "per_booking",
         mode: "slot",
-        claims: [CENTRE, SCREEN],
+        claims: [CENTRE, SCREEN, ALL_DESKS],
         fixedHours: 3,
         minPersons: 1,
         maxPersons: 15,
@@ -400,6 +400,10 @@ export function findPlan(
 
 export function findService(id: string): Service | undefined {
   return services.find((s) => s.id === id);
+}
+
+export function serviceIdOfPlan(planId: string): string | undefined {
+  return findPlan(planId)?.service.id;
 }
 
 export function planHours(plan: Plan, hours?: number): number {
@@ -436,7 +440,12 @@ export const GST_PERCENT = Number(process.env.NEXT_PUBLIC_GST_PERCENT || 0);
 
 export function quote(
   plan: Plan,
-  input: { hours?: number; persons?: number; months?: number; unitPriceOverride?: number },
+  input: {
+    hours?: number;
+    persons?: number;
+    months?: number;
+    unitPriceOverride?: number;
+  },
 ): Quote {
   const hours = planHours(plan, input.hours);
   const persons = planPersons(plan, input.persons);

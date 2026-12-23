@@ -55,9 +55,9 @@ export async function stillFits(b: Booking): Promise<boolean> {
     return usedSeats + b.persons <= movie.seats;
   }
   const [others, movies] = await Promise.all([
-    r.activeOnDate(b.claims.map((c) => c.resource), b.date),
+    r.activeOnDate(b.date),
     movieReservations(b.date),
   ]);
   const prior = others.filter((o) => o.id !== b.id && (o.createdAt < b.createdAt || (o.createdAt === b.createdAt && o.id < b.id)));
-  return fit(b.claims, b.persons, b.startHour, b.hours, [...prior, ...movies]) >= 0;
+  return fit(b.claims, b.persons, b.startHour, b.hours, [...prior, ...movies], b.serviceId) >= 0;
 }

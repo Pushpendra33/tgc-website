@@ -65,7 +65,9 @@ export function googleCalendarUrl(b: Booking): string | null {
     const dt = new Date(Date.UTC(y, m - 1, d, h, 0) - 330 * 60000);
     return `${dt.getUTCFullYear()}${pad(dt.getUTCMonth() + 1)}${pad(dt.getUTCDate())}T${pad(dt.getUTCHours())}${pad(dt.getUTCMinutes())}00Z`;
   };
-  const title = b.movieTitle ? `🎬 ${b.movieTitle} at TGC Jaipur` : `${b.serviceName} at TGC Jaipur (${b.id})`;
+  const title = b.movieTitle
+    ? `🎬 ${b.movieTitle} at TGC Jaipur`
+    : `${b.serviceName} at TGC Jaipur (${b.id})`;
   const params = new URLSearchParams({
     action: "TEMPLATE",
     text: title,
@@ -77,18 +79,29 @@ export function googleCalendarUrl(b: Booking): string | null {
 }
 
 export function bookingEmail(b: Booking) {
-  const subject = b.movieTitle ? `🎬 Ticket confirmed · ${b.movieTitle} · ${b.id}` : `Booking confirmed · ${b.serviceName} · ${b.id}`;
+  const subject = b.movieTitle
+    ? `🎬 Ticket confirmed · ${b.movieTitle} · ${b.id}`
+    : `Booking confirmed · ${b.serviceName} · ${b.id}`;
   const calUrl = googleCalendarUrl(b);
   const rows: [string, string][] = [
     ["Booking ID", b.id],
     ...(b.movieTitle ? [["Movie", b.movieTitle] as [string, string]] : []),
     ["Space", `${b.serviceName} - ${b.planLabel}`],
     ["When", whenText(b)],
-    [b.mode === "package" ? "Members" : b.movieTitle ? "Seats" : "Guests", String(b.persons)],
+    [
+      b.mode === "package" ? "Members" : b.movieTitle ? "Seats" : "Guests",
+      String(b.persons),
+    ],
     ["Name", b.customer.name],
     ["Phone", b.customer.phone],
   ];
   const billRows: [string, string][] = [[b.lineLabel, inr(b.subtotal)]];
+  if (b.discount && b.discount > 0) {
+    billRows.push([
+      `Discount${b.couponCode ? ` (${b.couponCode})` : ""}`,
+      `-${inr(b.discount)}`,
+    ]);
+  }
   if (b.tax > 0) billRows.push(["GST", inr(b.tax)]);
 
   const html = emailShell(
@@ -101,7 +114,7 @@ export function bookingEmail(b: Booking) {
   ${billRows.map(([k, v]) => `<tr><td style="padding:10px 12px">${esc(k)}</td><td align="right" style="padding:10px 12px">${v}</td></tr>`).join("")}
   <tr><td style="padding:12px;font-weight:700;border-top:2px solid #17181b">Total paid</td><td align="right" style="padding:12px;font-weight:700;border-top:2px solid #17181b">${inr(b.amount)}</td></tr>
   </table>
-  <p style="font-size:12px;color:#888;margin:8px 0 0">Payment ID: ${esc(b.razorpay?.paymentId || "-")} · Paid via Razorpay</p>
+  <p style="font-size:12px;color:#888;margin:8px 0 0">${b.amount === 0 ? `100% waived via coupon ${esc(b.couponCode || "-")}` : `Payment ID: ${esc(b.razorpay?.paymentId || "-")} · Paid via Razorpay`}</p>
   <h2 style="font-size:16px;margin:26px 0 8px">Getting here</h2>
   <p style="margin:0;font-size:14px;line-height:1.6">${esc(locationText())}<br/>${supportLinksHtml()}</p>
   <p style="margin:24px 0 0"><a href="${receiptUrl(b)}" style="display:inline-block;background:#24d2f8;color:#1c1d21;text-decoration:none;padding:12px 20px;border-radius:8px;font-weight:700">View or download receipt</a>${calUrl ? `<a href="${calUrl}" style="display:inline-block;margin-left:10px;background:#17181b;color:#ffffff;text-decoration:none;padding:12px 18px;border-radius:8px;font-weight:600">Add to Google Calendar</a>` : ""}</p>
@@ -112,7 +125,7 @@ export function bookingEmail(b: Booking) {
 ${b.serviceName} (${b.planLabel})
 ${whenText(b)}
 Guests: ${b.persons}
-Total paid: ${inr(b.amount)} (Razorpay ${b.razorpay?.paymentId || ""})
+Total paid: ${inr(b.amount)} (${b.amount === 0 ? `100% waived via coupon ${b.couponCode || ""}` : `Razorpay ${b.razorpay?.paymentId || ""}`})
 Location: ${locationText()} - ${site.mapsUrl}
 Receipt: ${receiptUrl(b)}`;
   return { subject, html, text };
@@ -163,6 +176,54 @@ Reason: ${reason || "Payment failed or cancelled"}`,
   };
 }
 
+export function bookingCancelledEmail(b: Booking, reason?: string) {
+  const subject = `Booking cancelled · ${b.serviceName} · ${b.id}`;
+  const retryUrl = `${site.url}/book?plan=${encodeURIComponent(b.planId)}`;
+  const rows: [string, string][] = [
+    ["Booking ID", b.id],
+    ...(b.movieTitle ? [["Movie", b.movieTitle] as [string, string]] : []),
+    ["Space", `${b.serviceName} - ${b.planLabel}`],
+    ["Slot", whenText(b)],
+    [b.movieTitle ? "Seats" : "Guests", String(b.persons)],
+    ...(reason ? [["Reason", reason] as [string, string]] : []),
+  ];
+  const paidNote =
+    b.amount > 0 && b.razorpay?.paymentId
+      ? `Your payment (${inr(b.amount)}, ref ${b.razorpay.paymentId}) will be refunded to your original payment method within 5–7 working days.`
+      : "No payment was captured for this booking.";
+
+  const html = emailShell(
+    "#e05252",
+    `<h1 style="margin:0 0 6px;font-size:22px">Your booking has been cancelled</h1>
+  <p style="margin:0 0 20px;color:#555;font-size:15px">Hi ${esc(b.customer.name.split(" ")[0])}, we had to cancel this booking and have released the slot.</p>
+  ${detailTableHtml(rows)}
+  <p style="margin:18px 0 0;font-size:14px;color:#555;line-height:1.6">${esc(paidNote)}</p>
+  <p style="margin:24px 0 0"><a href="${retryUrl}" style="display:inline-block;background:#24d2f8;color:#1c1d21;text-decoration:none;padding:12px 20px;border-radius:8px;font-weight:700">Book another slot</a></p>
+  <h2 style="font-size:16px;margin:26px 0 8px">Need help?</h2>
+  <p style="margin:0;font-size:14px;line-height:1.6">${supportLinksHtml()}</p>`,
+  );
+
+  const text = `Booking cancelled - ${b.id}
+${b.serviceName} (${b.planLabel})
+Slot: ${whenText(b)}
+${reason ? `Reason: ${reason}\n` : ""}${paidNote}
+Book another slot: ${retryUrl}`;
+  return { subject, html, text };
+}
+
+export function adminCancelledBookingEmail(b: Booking, reason?: string) {
+  return {
+    subject: `🟠 Booking cancelled ${b.id} · ${b.serviceName} · ${inr(b.amount)}`,
+    text: `Booking cancelled from Admin panel
+ID: ${b.id}
+${b.serviceName} - ${b.planLabel}
+${whenText(b)}
+Customer: ${b.customer.name} | ${b.customer.phone} | ${b.customer.email}
+Amount: ${inr(b.amount)} | Payment ID: ${b.razorpay?.paymentId || "-"}
+Reason: ${reason || "Cancelled by admin"}`,
+  };
+}
+
 export function bookingReminderEmail(b: Booking) {
   const what = b.movieTitle ? `🎬 ${b.movieTitle}` : b.serviceName;
   const subject = `Reminder: ${what} today at TGC · ${b.id}`;
@@ -201,7 +262,7 @@ Guests: ${b.persons}
 Customer: ${b.customer.name} | ${b.customer.phone} | ${b.customer.email}
 Org: ${b.customer.organisation || "-"}
 Notes: ${b.customer.notes || "-"}
-Amount: ${inr(b.amount)} | Razorpay: ${b.razorpay?.paymentId}
+Amount: ${inr(b.amount)}${b.couponCode && b.discount ? ` (after ${b.couponCode}: -${inr(b.discount)})` : ""} | Razorpay: ${b.razorpay?.paymentId}
 Receipt: ${receiptUrl(b)}`,
   };
 }
@@ -251,7 +312,9 @@ export function ics(b: Booking): string | null {
     const dt = new Date(Date.UTC(y, m - 1, d, h, 0) - 330 * 60000);
     return `${dt.getUTCFullYear()}${pad(dt.getUTCMonth() + 1)}${pad(dt.getUTCDate())}T${pad(dt.getUTCHours())}${pad(dt.getUTCMinutes())}00Z`;
   };
-  const summary = b.movieTitle ? `🎬 ${b.movieTitle} at TGC (${b.id})` : `${b.serviceName} at TGC (${b.id})`;
+  const summary = b.movieTitle
+    ? `🎬 ${b.movieTitle} at TGC (${b.id})`
+    : `${b.serviceName} at TGC (${b.id})`;
   return [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",

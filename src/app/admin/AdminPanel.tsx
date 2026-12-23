@@ -1,25 +1,16 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { RefreshCw } from "lucide-react";
+import {
+  AdminCalendar,
+  type AdminBookingRow as Row,
+  type AdminMovieRow as AdminMovie,
+} from "./AdminCalendar";
+import { AdminCoupons, type AdminCouponRow } from "./AdminCoupons";
 import { VENUE_CLOSE, VENUE_OPEN, inr } from "@/lib/services";
 import { formatHour, formatRange, istNow } from "@/lib/time";
 
-interface Row {
-  id: string;
-  status: string;
-  serviceName: string;
-  planLabel: string;
-  movieTitle?: string;
-  date: string;
-  startHour: number | null;
-  hours: number;
-  persons: number;
-  amount: number;
-  customer: { name: string; phone: string; email: string; notes?: string };
-  razorpay?: { paymentId?: string };
-  createdAt: string;
-  notifications: { channel: string; ok: boolean; detail?: string }[];
-}
 interface Enq {
   id: string;
   kind: string;
@@ -31,20 +22,6 @@ interface Enq {
   message?: string;
   meta?: Record<string, string>;
   createdAt: string;
-}
-interface AdminMovie {
-  id: string;
-  title: string;
-  series?: string;
-  description?: string;
-  date: string;
-  startHour: number;
-  hours: number;
-  price: number;
-  seats: number;
-  bookedSeats: number;
-  seatsLeft: number;
-  bookable: boolean;
 }
 
 function toCsv(rows: Row[]) {
@@ -61,9 +38,10 @@ export function AdminPanel() {
   const [pass, setPass] = useState("");
   const [data, setData] = useState<{ bookings: Row[]; enquiries: Enq[] } | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [tab, setTab] = useState<"bookings" | "enquiries" | "movies">("bookings");
+  const [tab, setTab] = useState<"bookings" | "calendar" | "enquiries" | "movies" | "coupons">("bookings");
   const [filter, setFilter] = useState("confirmed");
   const [movies, setMovies] = useState<AdminMovie[]>([]);
+  const [coupons, setCoupons] = useState<AdminCouponRow[]>([]);
   const [movieForm, setMovieForm] = useState(() => ({
     title: "",
     series: "Marvel",
@@ -75,15 +53,22 @@ export function AdminPanel() {
     seats: 20,
   }));
   const [freeHours, setFreeHours] = useState<{ hour: number; available: boolean }[] | null>(null);
+  const [editingMovieId, setEditingMovieId] = useState<string | null>(null);
   const [movieBusy, setMovieBusy] = useState(false);
   const [movieMsg, setMovieMsg] = useState<string | null>(null);
   const [reminderBusy, setReminderBusy] = useState(false);
   const [reminderMsg, setReminderMsg] = useState<string | null>(null);
+  const [cancelTarget, setCancelTarget] = useState<Row | null>(null);
+  const [cancelReason, setCancelReason] = useState("");
+  const [cancelBusy, setCancelBusy] = useState(false);
+  const [bookingMsg, setBookingMsg] = useState<string | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
+  const [lastRefreshed, setLastRefreshed] = useState<string | null>(null);
 
   const authHeaders = useCallback(() => {
     const token =
       pass ||
-      (typeof window !== "undefined" ? sessionStorage.getItem("tgc_admin") || "" : "");
+      (typeof window !== "undefined" ? sessionStorage.getItem("tgc-admin") || "" : "");
     return { Authorization: `Bearer ${token}` };
   }, [pass]);
 
@@ -101,45 +86,114 @@ export function AdminPanel() {
     }
   }, [authHeaders]);
 
+  const loadCoupons = useCallback(async () => {
+    try {
+      const res = await fetch("/api/admin/coupons", {
+        headers: authHeaders(),
+        cache: "no-store",
+      });
+      if (!res.ok) return;
+      const d = await res.json();
+      setCoupons(d.coupons ?? []);
+    } catch {
+      /* ignore transient fetch failure */
+    }
+  }, [authHeaders]);
+
   useEffect(() => {
-    if (data) void loadMovies();
-  }, [data, loadMovies]);
+    if (data) {
+      void loadMovies();
+      void loadCoupons();
+    }
+  }, [data, loadMovies, loadCoupons]);
 
   useEffect(() => {
     if (tab !== "movies") return;
     const ctrl = new AbortController();
-    fetch(
-      `/api/slots?plan=movie-show&date=${movieForm.date}&hours=${movieForm.hours}&persons=1`,
-      { cache: "no-store", signal: ctrl.signal },
-    )
+    const qs = new URLSearchParams({
+      slotsDate: movieForm.date,
+      hours: String(movieForm.hours),
+    });
+    if (editingMovieId) qs.set("excludeId", editingMovieId);
+    fetch(`/api/admin/movies?${qs.toString()}`, {
+      headers: authHeaders(),
+      cache: "no-store",
+      signal: ctrl.signal,
+    })
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
         if (d?.slots) setFreeHours(d.slots);
       })
       .catch(() => {});
     return () => ctrl.abort();
-  }, [tab, movieForm.date, movieForm.hours]);
+  }, [tab, movieForm.date, movieForm.hours, editingMovieId, movies, authHeaders]);
 
-  async function createMovie(e: React.FormEvent) {
+  function startEditMovie(m: AdminMovie) {
+    setMovieMsg(null);
+    setEditingMovieId(m.id);
+    setMovieForm({
+      title: m.title,
+      series: m.series || "",
+      description: m.description || "",
+      date: m.date,
+      startHour: m.startHour,
+      hours: m.hours,
+      price: m.price,
+      seats: m.seats,
+    });
+  }
+
+  function resetMovieForm() {
+    setEditingMovieId(null);
+    setMovieForm((f) => ({
+      ...f,
+      title: "",
+      series: "Marvel",
+      description: "",
+      date: istNow().date,
+      startHour: 19,
+      hours: 3,
+      price: 100,
+      seats: 20,
+    }));
+  }
+
+  async function saveMovie(e: React.FormEvent) {
     e.preventDefault();
     setMovieMsg(null);
     setMovieBusy(true);
+    const isEdit = Boolean(editingMovieId);
     try {
       const res = await fetch("/api/admin/movies", {
-        method: "POST",
+        method: isEdit ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json", ...authHeaders() },
-        body: JSON.stringify(movieForm),
+        body: JSON.stringify(
+          isEdit ? { id: editingMovieId, ...movieForm } : movieForm,
+        ),
       });
       const d = await res.json();
       if (!res.ok) {
-        setMovieMsg(d.error || "Could not schedule movie.");
+        setMovieMsg(
+          d.error ||
+            (isEdit ? "Could not update movie." : "Could not schedule movie."),
+        );
         return;
       }
-      setMovieMsg(`Scheduled “${d.movie.title}” on ${d.movie.date}.`);
-      setMovieForm((f) => ({ ...f, title: "", description: "" }));
+      setMovieMsg(
+        isEdit
+          ? `Updated “${d.movie.title}” on ${d.movie.date}.`
+          : `Scheduled “${d.movie.title}” on ${d.movie.date}.`,
+      );
+      if (isEdit) {
+        resetMovieForm();
+      } else {
+        setMovieForm((f) => ({ ...f, title: "", description: "" }));
+      }
       await loadMovies();
     } catch {
-      setMovieMsg("Could not schedule movie.");
+      setMovieMsg(
+        isEdit ? "Could not update movie." : "Could not schedule movie.",
+      );
     } finally {
       setMovieBusy(false);
     }
@@ -157,6 +211,8 @@ export function AdminPanel() {
         setMovieMsg(d.error || "Could not remove movie.");
         return;
       }
+      if (editingMovieId === id) resetMovieForm();
+      setMovieMsg("Removed scheduled movie.");
       await loadMovies();
     } catch {
       setMovieMsg("Could not remove movie.");
@@ -184,19 +240,62 @@ export function AdminPanel() {
     }
   }
 
-  async function load(p = pass) {
-    setError(null);
+  async function confirmCancelBooking(e: React.FormEvent) {
+    e.preventDefault();
+    if (!cancelTarget) return;
+    setCancelBusy(true);
+    setBookingMsg(null);
     try {
-      const res = await fetch("/api/admin/bookings", { headers: { Authorization: `Bearer ${p}` } });
+      const res = await fetch("/api/admin/bookings", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", ...authHeaders() },
+        body: JSON.stringify({
+          id: cancelTarget.id,
+          reason: cancelReason.trim() || undefined,
+        }),
+      });
+      const d = await res.json();
+      if (!res.ok) {
+        setBookingMsg(d.error || "Could not cancel booking.");
+        return;
+      }
+      setBookingMsg(`Cancelled ${cancelTarget.id} and opened that time slot again.`);
+      setCancelTarget(null);
+      setCancelReason("");
+      await load();
+    } catch {
+      setBookingMsg("Could not cancel booking.");
+    } finally {
+      setCancelBusy(false);
+    }
+  }
+
+  async function load(p?: string) {
+    const token =
+      p ??
+      (pass ||
+        (typeof window !== "undefined" ? sessionStorage.getItem("tgc-admin") || "" : ""));
+    setError(null);
+    setRefreshing(true);
+    try {
+      const res = await fetch("/api/admin/bookings", {
+        headers: { Authorization: `Bearer ${token}` },
+        cache: "no-store",
+      });
       const d = await res.json().catch(() => ({}));
       if (!res.ok) {
         setError(d.error || `Couldn't load (HTTP ${res.status}).`);
         return;
       }
-      sessionStorage.setItem("tgc-admin", p);
+      sessionStorage.setItem("tgc-admin", token);
       setData(d);
+      setLastRefreshed(new Date().toLocaleTimeString("en-IN"));
+      void loadMovies();
+      void loadCoupons();
     } catch {
       setError("Network error while loading bookings.");
+    } finally {
+      setRefreshing(false);
     }
   }
 
@@ -243,36 +342,40 @@ export function AdminPanel() {
         </p>
       </div>
       <div className="mt-6 flex flex-wrap items-center gap-2">
-        <button className={`chip ${tab === "bookings" ? "!border-led" : ""}`} onClick={() => setTab("bookings")}>
+        <button type="button" className={`chip ${tab === "bookings" ? "!border-led" : ""}`} onClick={() => setTab("bookings")}>
           Bookings ({data.bookings.length})
         </button>
-        <button className={`chip ${tab === "movies" ? "!border-led" : ""}`} onClick={() => setTab("movies")}>
+        <button type="button" className={`chip ${tab === "calendar" ? "!border-led" : ""}`} onClick={() => setTab("calendar")}>
+          Calendar
+        </button>
+        <button type="button" className={`chip ${tab === "movies" ? "!border-led" : ""}`} onClick={() => setTab("movies")}>
           Movies ({movies.length})
         </button>
-        <button className={`chip ${tab === "enquiries" ? "!border-led" : ""}`} onClick={() => setTab("enquiries")}>
+        <button type="button" className={`chip ${tab === "coupons" ? "!border-led" : ""}`} onClick={() => setTab("coupons")}>
+          Coupons ({coupons.length})
+        </button>
+        <button type="button" className={`chip ${tab === "enquiries" ? "!border-led" : ""}`} onClick={() => setTab("enquiries")}>
           Enquiries ({data.enquiries.length})
         </button>
         <button
           type="button"
           className="chip hover:!border-led disabled:opacity-50"
-          disabled={reminderBusy}
-          onClick={sendTodayReminders}
+          disabled={refreshing}
+          onClick={() => void load()}
         >
-          {reminderBusy ? "Sending reminders…" : "Send today's reminders"}
-        </button>
-        {reminderMsg && <span className="text-xs text-led">{reminderMsg}</span>}
-        <button className="chip" onClick={() => load()}>
-          Refresh
+          <RefreshCw className={`size-3.5 ${refreshing ? "animate-spin" : ""}`} aria-hidden />
+          {refreshing ? "Refreshing…" : "Refresh"}
         </button>
         {tab === "bookings" && (
           <>
             <select className="input !w-auto !py-1.5" value={filter} onChange={(e) => setFilter(e.target.value)}>
-              {["confirmed", "pending", "failed", "expired", "all"].map((s) => (
+              {["confirmed", "pending", "cancelled", "failed", "expired", "all"].map((s) => (
                 <option key={s}>{s}</option>
               ))}
             </select>
             <button
-              className="chip"
+              type="button"
+              className="chip hover:!border-led"
               onClick={() => {
                 const url = URL.createObjectURL(new Blob([toCsv(rows)], { type: "text/csv" }));
                 const a = document.createElement("a");
@@ -286,77 +389,195 @@ export function AdminPanel() {
           </>
         )}
       </div>
+      {(error || lastRefreshed) && (
+        <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
+          {lastRefreshed && <span className="text-ink-muted">Updated {lastRefreshed}</span>}
+          {error && <span className="text-carrom">{error}</span>}
+        </div>
+      )}
 
-      {tab === "bookings" ? (
-        <div className="mt-6 overflow-x-auto rounded-xl border border-line">
-          <table className="w-full min-w-[960px] text-left text-sm">
-            <thead className="bg-slab text-ink-muted">
-              <tr>
-                {["ID", "Status", "Space", "When", "People", "Amount", "Guest", "Notifications"].map((h) => (
-                  <th key={h} className="px-3 py-2 font-medium">
-                    {h}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((b) => (
-                <tr key={b.id} className="border-t border-line align-top">
-                  <td className="px-3 py-2 font-mono">{b.id}</td>
-                  <td className="px-3 py-2">{b.status}</td>
-                  <td className="px-3 py-2">
-                    {b.serviceName}
-                    <br />
-                    <span className="text-ink-muted">{b.planLabel}</span>
-                    {b.movieTitle && (
-                      <>
-                        <br />
-                        <span className="text-led">{b.movieTitle}</span>
-                      </>
-                    )}
-                  </td>
-                  <td className="px-3 py-2">
-                    {b.date}
-                    <br />
-                    <span className="text-ink-muted">{b.startHour != null ? formatRange(b.startHour, b.hours) : "Package"}</span>
-                  </td>
-                  <td className="px-3 py-2">{b.persons}</td>
-                  <td className="px-3 py-2">{inr(b.amount)}</td>
-                  <td className="px-3 py-2">
-                    {b.customer.name}
-                    <br />
-                    <a className="link" href={`tel:${b.customer.phone}`}>
-                      {b.customer.phone}
-                    </a>
-                    <br />
-                    <span className="text-ink-muted">{b.customer.email}</span>
-                    {b.customer.notes && <p className="mt-1 text-ink-muted">“{b.customer.notes}”</p>}
-                  </td>
-                  <td className="px-3 py-2">
-                    {b.notifications.map((n, i) => (
-                      <span key={i} title={n.detail} className={`mr-1 inline-block rounded px-1.5 ${n.ok ? "bg-green-900/50" : "bg-red-900/50"}`}>
-                        {n.channel}
-                      </span>
-                    ))}
-                  </td>
-                </tr>
-              ))}
-              {!rows.length && (
+      {(tab === "bookings" || tab === "calendar") && (bookingMsg || cancelTarget) && (
+        <div className="mt-6">
+          {bookingMsg && <p className="mb-3 text-sm text-led">{bookingMsg}</p>}
+          {cancelTarget && (
+            <form
+              onSubmit={confirmCancelBooking}
+              className="panel flex flex-wrap items-center gap-3 border-carrom/50 p-4 text-sm"
+            >
+              <div>
+                <p className="font-semibold">
+                  Cancel {cancelTarget.id} · {cancelTarget.customer.name} ({cancelTarget.serviceName} on {cancelTarget.date})?
+                </p>
+                <p className="text-xs text-ink-muted">
+                  This releases the time slot immediately for other activities
+                  {cancelTarget.status === "confirmed" ? " and emails the customer." : "."}
+                </p>
+              </div>
+              <input
+                className="input !w-auto min-w-[220px] flex-1 !py-1.5"
+                placeholder="Reason (optional, e.g. Slot unavailable)"
+                maxLength={300}
+                value={cancelReason}
+                onChange={(e) => setCancelReason(e.target.value)}
+              />
+              <button
+                type="submit"
+                disabled={cancelBusy}
+                className="chip !border-carrom text-carrom disabled:opacity-50"
+              >
+                {cancelBusy ? "Cancelling…" : "Confirm cancel"}
+              </button>
+              <button
+                type="button"
+                className="chip"
+                onClick={() => {
+                  setCancelTarget(null);
+                  setCancelReason("");
+                }}
+              >
+                Keep booking
+              </button>
+            </form>
+          )}
+        </div>
+      )}
+
+      {tab === "calendar" ? (
+        <AdminCalendar
+          bookings={data.bookings}
+          movies={movies}
+          statusFilter={filter}
+          onStatusFilterChange={setFilter}
+          onSendReminders={sendTodayReminders}
+          reminderBusy={reminderBusy}
+          reminderMsg={reminderMsg}
+          onCancelBooking={(b) => {
+            setCancelTarget(b);
+            setCancelReason("");
+            setBookingMsg(null);
+          }}
+          onEditMovie={(m) => {
+            startEditMovie(m);
+            setTab("movies");
+          }}
+        />
+      ) : tab === "bookings" ? (
+        <div className="mt-6">
+          <div className="overflow-x-auto rounded-xl border border-line">
+            <table className="w-full min-w-[1040px] text-left text-sm">
+              <thead className="bg-slab text-ink-muted">
                 <tr>
-                  <td colSpan={8} className="px-3 py-8 text-center text-ink-muted">
-                    No {filter} bookings yet.
-                  </td>
+                  {["ID", "Status", "Space", "When", "People", "Amount", "Guest", "Notifications", "Actions"].map((h) => (
+                    <th key={h} className="px-3 py-2 font-medium">
+                      {h}
+                    </th>
+                  ))}
                 </tr>
-              )}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {rows.map((b) => (
+                  <tr key={b.id} className="border-t border-line align-top">
+                    <td className="px-3 py-2 font-mono">{b.id}</td>
+                    <td className="px-3 py-2">
+                      {b.status}
+                      {b.cancelReason && (
+                        <p className="mt-1 text-xs text-ink-muted">{b.cancelReason}</p>
+                      )}
+                    </td>
+                    <td className="px-3 py-2">
+                      {b.serviceName}
+                      <br />
+                      <span className="text-ink-muted">{b.planLabel}</span>
+                      {b.movieTitle && (
+                        <>
+                          <br />
+                          <span className="text-led">{b.movieTitle}</span>
+                        </>
+                      )}
+                    </td>
+                    <td className="px-3 py-2">
+                      {b.date}
+                      <br />
+                      <span className="text-ink-muted">{b.startHour != null ? formatRange(b.startHour, b.hours) : "Package"}</span>
+                    </td>
+                    <td className="px-3 py-2">{b.persons}</td>
+                    <td className="px-3 py-2">
+                      {inr(b.amount)}
+                      {b.couponCode && b.discount ? (
+                        <span className="block text-xs text-led">
+                          {b.couponCode} (−{inr(b.discount)})
+                        </span>
+                      ) : null}
+                    </td>
+                    <td className="px-3 py-2">
+                      {b.customer.name}
+                      <br />
+                      <a className="link" href={`tel:${b.customer.phone}`}>
+                        {b.customer.phone}
+                      </a>
+                      <br />
+                      <span className="text-ink-muted">{b.customer.email}</span>
+                      {b.customer.notes && <p className="mt-1 text-ink-muted">“{b.customer.notes}”</p>}
+                    </td>
+                    <td className="px-3 py-2">
+                      {b.notifications.map((n, i) => (
+                        <span key={i} title={n.detail} className={`mr-1 inline-block rounded px-1.5 ${n.ok ? "bg-green-900/50" : "bg-red-900/50"}`}>
+                          {n.channel}
+                        </span>
+                      ))}
+                    </td>
+                    <td className="px-3 py-2">
+                      {(b.status === "confirmed" || b.status === "pending") && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setCancelTarget(b);
+                            setCancelReason("");
+                            setBookingMsg(null);
+                          }}
+                          className="chip !py-1 text-xs text-carrom hover:!border-carrom"
+                        >
+                          Cancel booking
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+                {!rows.length && (
+                  <tr>
+                    <td colSpan={9} className="px-3 py-8 text-center text-ink-muted">
+                      No {filter} bookings yet.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
         </div>
       ) : tab === "movies" ? (
         <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_1.2fr]">
-          <form onSubmit={createMovie} className="panel p-5">
-            <h2 className="t-h3">Schedule a movie screening</h2>
+          <form onSubmit={saveMovie} className="panel p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="t-h3">
+                {editingMovieId
+                  ? "Edit movie screening"
+                  : "Schedule a movie screening"}
+              </h2>
+              {editingMovieId && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    resetMovieForm();
+                    setMovieMsg(null);
+                  }}
+                  className="chip !py-1 text-xs"
+                >
+                  Cancel edit
+                </button>
+              )}
+            </div>
             <p className="mt-1 text-sm text-ink-muted">
-              Only open time slots for the screening room can be booked. Once added, guests can book seats from /book and get a reminder.
+              Only open time slots for the venue can be scheduled. Movie slots automatically lock out all other activities during that time.
             </p>
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               <label className="sm:col-span-2">
@@ -462,15 +683,32 @@ export function AdminPanel() {
               </div>
             </div>
             {movieMsg && <p className="mt-3 text-sm text-led">{movieMsg}</p>}
-            <button type="submit" disabled={movieBusy} className="btn btn-led mt-4 disabled:opacity-50">
-              {movieBusy ? "Scheduling…" : "Add movie screening"}
-            </button>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <button
+                type="submit"
+                disabled={movieBusy}
+                className="btn btn-led disabled:opacity-50"
+              >
+                {movieBusy
+                  ? editingMovieId
+                    ? "Saving…"
+                    : "Scheduling…"
+                  : editingMovieId
+                    ? "Save changes"
+                    : "Add movie screening"}
+              </button>
+            </div>
           </form>
 
           <div className="grid content-start gap-3">
             <h2 className="t-h3">Scheduled movies</h2>
             {movies.map((m) => (
-              <div key={m.id} className="panel flex flex-wrap items-center justify-between gap-4 p-4 text-sm">
+              <div
+                key={m.id}
+                className={`panel flex flex-wrap items-center justify-between gap-4 p-4 text-sm ${
+                  editingMovieId === m.id ? "!border-led" : ""
+                }`}
+              >
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
                     <b className="text-base">{m.title}</b>
@@ -482,13 +720,22 @@ export function AdminPanel() {
                   </p>
                   {m.description && <p className="mt-1 text-xs text-ink-muted">{m.description}</p>}
                 </div>
-                <button
-                  type="button"
-                  onClick={() => deleteMovie(m.id)}
-                  className="chip text-xs text-carrom hover:!border-carrom"
-                >
-                  Remove
-                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => startEditMovie(m)}
+                    className="chip text-xs hover:!border-led"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => deleteMovie(m.id)}
+                    className="chip text-xs text-carrom hover:!border-carrom"
+                  >
+                    Remove
+                  </button>
+                </div>
               </div>
             ))}
             {!movies.length && (
@@ -498,6 +745,12 @@ export function AdminPanel() {
             )}
           </div>
         </div>
+      ) : tab === "coupons" ? (
+        <AdminCoupons
+          coupons={coupons}
+          authHeaders={authHeaders}
+          onReload={loadCoupons}
+        />
       ) : (
         <ul className="mt-6 grid gap-3">
           {data.enquiries.map((e) => (

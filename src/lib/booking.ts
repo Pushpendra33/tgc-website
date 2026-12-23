@@ -1,6 +1,13 @@
 import "server-only";
 import { repo, type Booking, type MovieScreening } from "./db";
-import { RESOURCE_CAPACITY, VENUE_CLOSE, VENUE_OPEN, type Claim, type Plan } from "./services";
+import {
+  RESOURCE_CAPACITY,
+  serviceIdOfPlan,
+  VENUE_CLOSE,
+  VENUE_OPEN,
+  type Claim,
+  type Plan,
+} from "./services";
 import { istNow, weekdayOf } from "./time";
 
 export interface SlotInfo {
@@ -22,9 +29,14 @@ const MOVIE_CLAIMS: Claim[] = [
   { resource: "desks", mode: "exclusive" },
 ];
 
-export async function movieReservations(date: string): Promise<Pick<Booking, "claims" | "persons" | "startHour" | "hours">[]> {
+type SlotReservation = Pick<Booking, "claims" | "persons" | "startHour" | "hours"> & {
+  serviceId?: string;
+};
+
+export async function movieReservations(date: string): Promise<SlotReservation[]> {
   const movies = await repo().moviesOnDate(date);
   return movies.map((m) => ({
+    serviceId: "movie",
     claims: MOVIE_CLAIMS,
     persons: 1,
     startHour: m.startHour,
@@ -67,14 +79,28 @@ const covers = (b: Pick<Booking, "startHour" | "hours">, h: number) => b.startHo
 /**
  * Can `claims` for `persons` people fit over [start, start+hours) given the
  * existing bookings? Returns the seats left (Infinity if only exclusive claims) or -1 if blocked.
- * Rules, per part of the room:
- *  - an exclusive claim needs nobody else on that part
- *  - a shared claim is blocked by any exclusive claim, otherwise heads must fit capacity
+ * Rules for the single multipurpose venue:
+ *  - any active booking or scheduled movie for a DIFFERENT activity blocks the hour completely
+ *  - within the same activity, an exclusive claim needs nobody else on that part, and a
+ *    shared claim (e.g. coworking desks) is bounded by RESOURCE_CAPACITY
  */
-export function fit(claims: Claim[], persons: number, start: number, hours: number, others: Pick<Booking, "claims" | "persons" | "startHour" | "hours">[]): number {
+export function fit(
+  claims: Claim[],
+  persons: number,
+  start: number,
+  hours: number,
+  others: SlotReservation[],
+  targetServiceId?: string,
+): number {
   let remaining = Infinity;
   for (let h = start; h < start + hours; h++) {
     const here = others.filter((o) => covers(o, h));
+    if (
+      targetServiceId &&
+      here.some((o) => o.serviceId && o.serviceId !== targetServiceId)
+    ) {
+      return -1;
+    }
     for (const c of claims) {
       const onPart = here.filter((o) => o.claims.some((oc) => oc.resource === c.resource));
       if (c.mode === "exclusive") {
@@ -96,18 +122,16 @@ export async function getSlots(plan: Plan, date: string, hours: number, persons:
   if (plan.mode !== "slot" || !planAllowsDate(plan, date)) return [];
   const { open, close } = planWindow(plan);
   const now = istNow();
+  const targetServiceId = serviceIdOfPlan(plan.id);
   const [bookings, movies] = await Promise.all([
-    repo().activeOnDate(
-      plan.claims.map((c) => c.resource),
-      date,
-    ),
+    repo().activeOnDate(date),
     movieReservations(date),
   ]);
   const blockers = [...bookings, ...movies];
   const slots: SlotInfo[] = [];
   for (let start = open; start + hours <= close; start++) {
     const past = date < now.date || (date === now.date && start <= now.hour);
-    const left = fit(plan.claims, persons, start, hours, blockers);
+    const left = fit(plan.claims, persons, start, hours, blockers, targetServiceId);
     slots.push({ hour: start, available: !past && left >= 0, remaining: left === Infinity ? 1 : Math.max(0, left) });
   }
   return slots;
