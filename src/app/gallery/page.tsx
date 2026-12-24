@@ -26,8 +26,9 @@ export default function Page() {
         <Breadcrumbs items={[{ name: "Gallery", path: "/gallery" }]} />
         <h1 className="t-hero mt-5">Inside TGC</h1>
         <p className="t-lead measure mt-5 text-ink-muted">
-          The coworking floor, the gaming zone, IOCL table tennis trials, the
-          meeting room and a few of our favourite nights. More on{" "}
+          Pick a category to explore every setup at TGC — coworking, table
+          tennis &amp; board games, movie nights, the podcast studio, meeting
+          room, and workshops. More on{" "}
           <a
             className="link text-ink"
             href={site.social.instagram}

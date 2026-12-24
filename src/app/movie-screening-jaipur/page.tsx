@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ServiceLayout } from "@/components/sections/ServiceLayout";
 import { getUpcomingMoviesWithAvailability } from "@/lib/booking";
-import { img } from "@/lib/images";
+import { gallery, img } from "@/lib/images";
 import { pageMetadata } from "@/lib/seo";
 import { inr } from "@/lib/services";
 import { formatRange } from "@/lib/time";
@@ -35,8 +35,8 @@ export default async function Page() {
       crumb="Movie screenings"
       title="Your movie, our big screen"
       lead="Pick anything on your streaming platform. We dim the lights, roll the screen down on the north wall and turn the chairs to face it. AC, snacks from the kitchen and table tennis for the interval."
-      image={img.screenDown}
-      imageAlt="Projector screen rolled down on the TGC north wall in Jaipur"
+      image={img.movieNightLounge}
+      imageAlt="Friends relaxing on floor mattresses for a movie night at TGC Jaipur"
       serviceId="movie"
       schemaDescription="Private movie screenings on a projector screen for groups in Jaipur, priced per person."
       introTitle="Cheaper than a multiplex, and the room is yours"
@@ -76,6 +76,7 @@ export default async function Page() {
           text: "Table tennis and carrom are right there.",
         },
       ]}
+      photos={[img.movieNightLounge, img.movieNightScreen, img.screenDown, img.gamingTtFriendsLounge, img.gamingTableBoardgamesWide].map((src) => gallery.find((g) => g.src === src)!).filter(Boolean)}
       faqTopic="Meeting & movies"
       cta={{
         title: "Round up the group",

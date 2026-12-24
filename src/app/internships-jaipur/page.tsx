@@ -187,12 +187,14 @@ export default function Page() {
         <div className="wrap">
           <PhotoMosaic
             photos={[
-              gallery[10],
-              gallery[7],
-              gallery[5],
-              gallery[12],
-              gallery[13],
-            ].filter(Boolean)}
+              img.academyGitWorkshop,
+              img.academyInstructorGit,
+              img.coworkingTeamLaptops,
+              img.academyClass,
+              img.collab,
+            ]
+              .map((src) => gallery.find((g) => g.src === src)!)
+              .filter(Boolean)}
           />
         </div>
       </section>

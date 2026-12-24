@@ -64,3 +64,13 @@ export function whatsappLink(text: string): string | null {
   if (!digits) return null;
   return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
 }
+
+export function avengerzLink(): string {
+  return (
+    process.env.NEXT_PUBLIC_AVENGERZ_URL ||
+    whatsappLink(
+      "Hi TGC! Add me to the AvengerZ group for Road to Doomsday updates.",
+    ) ||
+    "/contact"
+  );
+}

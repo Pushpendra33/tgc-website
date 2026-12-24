@@ -80,7 +80,15 @@ export default function Page() {
           </p>
           <div className="mt-8">
             <PhotoMosaic
-              photos={gallery.filter((p) => p.tag === "Events").slice(0, 5)}
+              photos={[
+                img.academyGitWorkshop,
+                img.eventsGameNightHost,
+                img.eventGroup,
+                img.ioclCrowd,
+                img.eventTalk,
+              ]
+                .map((src) => gallery.find((g) => g.src === src)!)
+                .filter(Boolean)}
             />
           </div>
           <div className="mt-8">

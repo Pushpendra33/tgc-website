@@ -7,6 +7,7 @@ import "./globals.css";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { ScrollToTop } from "@/components/ui/ScrollToTop";
+import { RoadToDoomsdayPopup } from "@/components/ui/RoadToDoomsdayBanner";
 import { WhatsAppButton } from "@/components/ui/WhatsAppButton";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { baseKeywords } from "@/lib/seo";
@@ -69,6 +70,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Footer />
         <ScrollToTop />
         <WhatsAppButton />
+        <RoadToDoomsdayPopup />
       </body>
     </html>
   );
