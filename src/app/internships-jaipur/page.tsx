@@ -187,11 +187,11 @@ export default function Page() {
         <div className="wrap">
           <PhotoMosaic
             photos={[
+              img.awsWorkshopTerminal,
               img.academyGitWorkshop,
               img.academyInstructorGit,
               img.coworkingTeamLaptops,
-              img.academyClass,
-              img.collab,
+              img.awsWorkshopHosts,
             ]
               .map((src) => gallery.find((g) => g.src === src)!)
               .filter(Boolean)}

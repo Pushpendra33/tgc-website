@@ -65,11 +65,28 @@ import gamingTtForehandLunge from "../../public/images/gaming-tt-forehand-lunge.
 import gamingTtCounterStairs from "../../public/images/gaming-tt-counter-stairs.webp";
 import gamingTtEveningRally from "../../public/images/gaming-tt-evening-rally.webp";
 import gamingTtFriendsLounge from "../../public/images/gaming-tt-friends-lounge.webp";
+import awsWorkshopIntro from "../../public/images/aws-workshop-trinity-intro.webp";
+import awsWorkshopSevenCmds from "../../public/images/aws-workshop-seven-commands.webp";
+import awsWorkshopTerminal from "../../public/images/aws-workshop-live-terminal.webp";
+import awsWorkshopBots from "../../public/images/aws-workshop-bots-cybersec.webp";
+import awsWorkshopPhishing from "../../public/images/aws-workshop-phishing-awareness.webp";
+import awsWorkshopSbg from "../../public/images/aws-workshop-sbg-community.webp";
+import awsWorkshopAlgobic from "../../public/images/aws-workshop-algobic-partner.webp";
+import awsWorkshopJargon from "../../public/images/aws-workshop-jargon-decoder.webp";
+import awsWorkshopPrizesOne from "../../public/images/aws-workshop-prizes-1.webp";
+import awsWorkshopPrizesTwo from "../../public/images/aws-workshop-prizes-2.webp";
+import awsWorkshopHosts from "../../public/images/aws-workshop-hosts-speakers.webp";
+import awsWorkshopFullRoom from "../../public/images/aws-workshop-full-room.webp";
 
 import vidIoclStairs from "../../public/videos/iocl-tt-trials-stairs.webp";
 import vidIoclVertical from "../../public/videos/iocl-tt-trials-rally-vertical.webp";
 import vidIoclServe from "../../public/videos/iocl-tt-trials-serve.webp";
 import vidIoclPoint from "../../public/videos/iocl-tt-trials-point.webp";
+import vidAwsNetworking from "../../public/videos/aws-workshop-networking-demo.webp";
+import vidAwsOverview from "../../public/videos/aws-workshop-room-overview.webp";
+import vidAwsSevenCmds from "../../public/videos/aws-workshop-seven-commands.webp";
+import vidAwsCia from "../../public/videos/aws-workshop-cia-triad.webp";
+import vidAwsSsh from "../../public/videos/aws-workshop-ssh-keys.webp";
 import vidGaming1 from "../../public/videos/gaming-tt-match-1.webp";
 import vidGaming2 from "../../public/videos/gaming-tt-match-2.webp";
 import vidGaming3 from "../../public/videos/gaming-tt-match-3.webp";
@@ -171,6 +188,18 @@ export const img = {
   gamingTtCounterStairs,
   gamingTtEveningRally,
   gamingTtFriendsLounge,
+  awsWorkshopIntro,
+  awsWorkshopSevenCmds,
+  awsWorkshopTerminal,
+  awsWorkshopBots,
+  awsWorkshopPhishing,
+  awsWorkshopSbg,
+  awsWorkshopAlgobic,
+  awsWorkshopJargon,
+  awsWorkshopPrizesOne,
+  awsWorkshopPrizesTwo,
+  awsWorkshopHosts,
+  awsWorkshopFullRoom,
 };
 
 /** Alt text doubles as image SEO - describe what's in the photo and where. */
@@ -500,9 +529,104 @@ export const gallery: Photo[] = [
     alt: "West corner desk with the lit Techeve sign at TGC",
     tag: "The room",
   },
+  {
+    src: awsWorkshopIntro,
+    alt: "The Net-Sec-Cloud Trinity AWS workshop (21 Dec) — 20 attendees, 50+ registrations, 2 mentors, 2 speakers at TGC Jaipur",
+    tag: "Events",
+  },
+  {
+    src: awsWorkshopFullRoom,
+    alt: "Full house of 20 attendees at The Net-Sec-Cloud Trinity AWS workshop (21 Dec) inside TGC Jaipur",
+    tag: "Events",
+  },
+  {
+    src: awsWorkshopSevenCmds,
+    alt: "Speaker presenting Linux essentials at The Net-Sec-Cloud Trinity AWS workshop (21 Dec) at TGC",
+    tag: "Events",
+  },
+  {
+    src: awsWorkshopTerminal,
+    alt: "Hands-on SSH and terminal session with mentors at The Net-Sec-Cloud Trinity AWS workshop (21 Dec)",
+    tag: "Academy",
+  },
+  {
+    src: awsWorkshopBots,
+    alt: "Cybersecurity awareness talk during The Net-Sec-Cloud Trinity AWS workshop (21 Dec) at TGC",
+    tag: "Events",
+  },
+  {
+    src: awsWorkshopPhishing,
+    alt: "Phishing and cyber hygiene demo at The Net-Sec-Cloud Trinity AWS workshop (21 Dec), TGC Jaipur",
+    tag: "Events",
+  },
+  {
+    src: awsWorkshopSbg,
+    alt: "AWS Student Builder Groups community session during The Net-Sec-Cloud Trinity workshop (21 Dec)",
+    tag: "Events",
+  },
+  {
+    src: awsWorkshopAlgobic,
+    alt: "Algobic partner showcase at The Net-Sec-Cloud Trinity AWS workshop (21 Dec) hosted at TGC",
+    tag: "Events",
+  },
+  {
+    src: awsWorkshopJargon,
+    alt: "Cloud jargon decoder recap (Server, DNS, EC2, S3, IAM, VPC) from The Net-Sec-Cloud Trinity AWS workshop (21 Dec)",
+    tag: "Academy",
+  },
+  {
+    src: awsWorkshopPrizesOne,
+    alt: "Goodie and mousepad distribution at The Net-Sec-Cloud Trinity AWS workshop (21 Dec) at TGC Jaipur",
+    tag: "Events",
+  },
+  {
+    src: awsWorkshopPrizesTwo,
+    alt: "Winners receiving prizes from mentors at The Net-Sec-Cloud Trinity AWS workshop (21 Dec)",
+    tag: "Events",
+  },
+  {
+    src: awsWorkshopHosts,
+    alt: "Speakers and mentors from Algobic & AWS SBG wrapping up The Net-Sec-Cloud Trinity workshop (21 Dec) at TGC",
+    tag: "Team",
+  },
 ];
 
 export const videos: VideoClip[] = [
+  {
+    src: "/videos/aws-workshop-networking-demo.mp4",
+    poster: vidAwsNetworking,
+    alt: "The Net-Sec-Cloud Trinity AWS workshop (21 Dec) — live Linux & networking demo for 20 attendees at TGC Jaipur",
+    duration: "0:27",
+    tag: "Events",
+  },
+  {
+    src: "/videos/aws-workshop-ssh-keys.mp4",
+    poster: vidAwsSsh,
+    alt: "The Net-Sec-Cloud Trinity AWS workshop (21 Dec) — SSH key authentication explained by speaker at TGC",
+    duration: "0:15",
+    tag: "Events",
+  },
+  {
+    src: "/videos/aws-workshop-cia-triad.mp4",
+    poster: vidAwsCia,
+    alt: "The Net-Sec-Cloud Trinity AWS workshop (21 Dec) — Confidentiality, Integrity & Availability walkthrough",
+    duration: "0:09",
+    tag: "Academy",
+  },
+  {
+    src: "/videos/aws-workshop-room-overview.mp4",
+    poster: vidAwsOverview,
+    alt: "The Net-Sec-Cloud Trinity AWS workshop (21 Dec) — full room view with 20 attendees, 2 speakers and 2 mentors at TGC",
+    duration: "0:08",
+    tag: "Events",
+  },
+  {
+    src: "/videos/aws-workshop-seven-commands.mp4",
+    poster: vidAwsSevenCmds,
+    alt: "The Net-Sec-Cloud Trinity AWS workshop (21 Dec) — seven essential CLI commands session at TGC",
+    duration: "0:06",
+    tag: "Academy",
+  },
   {
     src: "/videos/iocl-tt-trials-stairs.mp4",
     poster: vidIoclStairs,

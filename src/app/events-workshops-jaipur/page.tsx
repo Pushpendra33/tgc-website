@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { EnquiryForm } from "@/components/booking/EnquiryForm";
 import { VideoGallery } from "@/components/sections/VideoGallery";
 import { CtaBand } from "@/components/ui/CtaBand";
@@ -73,7 +74,81 @@ export default function Page() {
 
       <section className="py-16 md:py-20">
         <div className="wrap">
-          <h2 className="t-h2">Recent nights &amp; sports trials at TGC</h2>
+          <div className="panel border-led/40 p-6 md:p-8">
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div>
+                <span className="chip border-led/50 text-xs text-led">
+                  21 December · Past event highlight
+                </span>
+                <h2 className="t-h2 mt-3">
+                  The Net-Sec-Cloud Trinity — AWS Workshop
+                </h2>
+                <p className="measure mt-3 text-ink-muted">
+                  Hosted with AWS SBG &amp; Algobic at TGC Jaipur — hands-on
+                  Linux CLI, SSH keys, networking, cloud fundamentals (EC2, S3,
+                  IAM, VPC), cybersecurity awareness and swag giveaways.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {[
+                  "20 Attendees",
+                  "50+ Registrations",
+                  "2 Mentors",
+                  "2 Speakers",
+                ].map((stat) => (
+                  <span key={stat} className="chip border-led/40 text-xs">
+                    {stat}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <div className="mt-6">
+              <PhotoMosaic
+                photos={[
+                  img.awsWorkshopIntro,
+                  img.awsWorkshopFullRoom,
+                  img.awsWorkshopTerminal,
+                  img.awsWorkshopPrizesTwo,
+                  img.awsWorkshopHosts,
+                ]
+                  .map((src) => gallery.find((g) => g.src === src)!)
+                  .filter(Boolean)}
+              />
+            </div>
+
+            <div className="mt-6">
+              <VideoGallery
+                videos={videos.filter((v) =>
+                  v.src.startsWith("/videos/aws-workshop-"),
+                )}
+              />
+            </div>
+
+            <div className="mt-6 flex flex-wrap gap-3">
+              <a
+                href="https://www.meetup.com/aws-sbg-at-government-engineering-college-jaipur/events/317872854/"
+                target="_blank"
+                rel="noopener"
+                className="btn btn-ghost"
+              >
+                View event on Meetup
+              </a>
+              <a
+                href={site.links.events}
+                target="_blank"
+                rel="noopener"
+                className="btn btn-led"
+              >
+                More events &amp; updates on techeve.in/events
+              </a>
+              <Link href="/internships-jaipur" className="btn btn-ghost">
+                Join the internship at Techeve
+              </Link>
+            </div>
+          </div>
+
+          <h2 className="t-h2 mt-16">Recent nights &amp; sports trials at TGC</h2>
           <p className="measure mt-3 text-ink-muted">
             From weekend hackathons and community talks to the IOCL table tennis
             sports trials hosted at our venue.
@@ -92,7 +167,13 @@ export default function Page() {
             />
           </div>
           <div className="mt-8">
-            <VideoGallery videos={videos.filter((v) => v.tag === "Events")} />
+            <VideoGallery
+              videos={videos.filter(
+                (v) =>
+                  v.tag === "Events" &&
+                  !v.src.startsWith("/videos/aws-workshop-"),
+              )}
+            />
           </div>
         </div>
       </section>
@@ -124,12 +205,15 @@ export default function Page() {
 
       <CtaBand
         title="Join the next one"
-        body="Follow Techeve for dates, or drop in for a workshop this week."
+        body="Follow techeve.in/events for upcoming workshops, or apply to join the internship at Techeve."
         primary={{
           href: site.links.events,
-          label: "Upcoming events on techeve.in",
+          label: "More events on techeve.in/events",
         }}
-        secondary={{ href: "/book", label: "Book a desk for the day" }}
+        secondary={{
+          href: "/internships-jaipur",
+          label: "Join the internship at Techeve",
+        }}
       />
     </>
   );
