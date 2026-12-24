@@ -12,6 +12,7 @@ export function Header() {
   const [open, setOpen] = useState(false);
   const [spacesOpen, setSpacesOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [showBar, setShowBar] = useState(true);
   const spacesRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -46,6 +47,27 @@ export function Header() {
     <header
       className={`sticky top-0 z-50 transition-colors ${scrolled || open ? "bg-graphite/92 backdrop-blur-md" : "bg-graphite/40 backdrop-blur-sm"}`}
     >
+      {showBar && (
+        <div className="border-b border-emerald-500/30 bg-graphite-deep/95 text-xs sm:text-sm">
+          <div className="wrap flex items-center justify-between gap-2 py-2">
+            <Link
+              href="/book?plan=movie-ticket#checkout"
+              className="flex-1 truncate font-medium text-ink hover:text-led"
+            >
+              🟢 Road to Doomsday: Iron Man on the big screen this Saturday at
+              TGC. <span className="text-led underline">Book now →</span>
+            </Link>
+            <button
+              type="button"
+              onClick={() => setShowBar(false)}
+              aria-label="Hide announcement"
+              className="shrink-0 text-ink-muted hover:text-ink"
+            >
+              <X className="size-4" aria-hidden />
+            </button>
+          </div>
+        </div>
+      )}
       <div className="wrap flex h-16 items-center justify-between gap-6">
         <Logo />
 

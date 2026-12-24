@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { GalleryGrid } from "@/components/sections/GalleryGrid";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { CtaBand } from "@/components/ui/CtaBand";
@@ -26,8 +27,23 @@ export default function Page() {
         <Breadcrumbs items={[{ name: "Gallery", path: "/gallery" }]} />
         <h1 className="t-hero mt-5">Inside TGC</h1>
         <p className="t-lead measure mt-5 text-ink-muted">
-          The coworking floor, the gaming zone, IOCL table tennis trials, the
-          meeting room and a few of our favourite nights. More on{" "}
+          Pick a category to explore every setup at TGC — coworking, table
+          tennis &amp; board games, movie nights, the podcast studio, meeting
+          room, and workshops like The Net-Sec-Cloud Trinity AWS Workshop (21
+          Dec). For more events &amp; updates visit{" "}
+          <a
+            className="link text-ink"
+            href={site.links.events}
+            target="_blank"
+            rel="noopener"
+          >
+            techeve.in/events
+          </a>{" "}
+          or{" "}
+          <Link className="link text-ink" href="/internships-jaipur">
+            join the internship at Techeve
+          </Link>
+          . More photos on{" "}
           <a
             className="link text-ink"
             href={site.social.instagram}

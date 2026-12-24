@@ -28,8 +28,8 @@ export default function Page() {
       crumb="Podcast & photo studio"
       title="A podcast and photo set you can book by the hour"
       lead="The wood-slat north wall with the lit Techeve sign is your backdrop: screen rolled up, ring light on, AC running. Bring your own gear, or take our Hollyland mic and camera kits and leave with raw footage."
-      image={img.techeveSign}
-      imageAlt="The wood-slat podcast wall with the lit Techeve sign at TGC Jaipur"
+      image={img.podcastStudioMic}
+      imageAlt="Creator recording a podcast with wireless Hollyland mic in front of the wood-slat wall at TGC Jaipur"
       serviceId="studio"
       schemaDescription="Air-conditioned podcast, reels and photoshoot studio in Jaipur with optional Hollyland mics, iPhone and professional camera kits."
       introTitle="Record, shoot, and go home with the footage"
@@ -55,7 +55,7 @@ export default function Page() {
         { emoji: "🪑", title: "Corporate chairs", text: "Arranged the way your show needs." },
         { emoji: "💾", title: "Raw footage", text: "Handed over on both kit plans." },
       ]}
-      photos={[img.northWall, img.slatWall, img.northDesk, img.westCorner, img.techeveSign].map((src) => gallery.find((g) => g.src === src)!).filter(Boolean)}
+      photos={[img.podcastStudioMic, img.studioAcousticGuitar, img.techeveSign, img.northWall, img.slatWall].map((src) => gallery.find((g) => g.src === src)!).filter(Boolean)}
       faqTopic="Studio"
       cta={{ title: "Book your first episode", body: "Pick a kit, pick an hour, show up and press record.", primary: { href: "/book?plan=studio-iphone", label: "Book the studio" }, secondary: { href: "/contact", label: "Ask about a series" } }}
     />

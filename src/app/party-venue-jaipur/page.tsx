@@ -63,9 +63,15 @@ export default function Page() {
                   ? "Community meetups with the projector and Wi-Fi."
                   : "Talks and workshops with seating for 20.",
       }))}
-      photos={gallery
-        .filter((p) => p.tag === "Events" || p.tag === "Gaming")
-        .slice(0, 5)}
+      photos={[
+        img.gamingTtFriendsLounge,
+        img.movieNightLounge,
+        img.gamingTableBoardgamesWide,
+        img.eventsGameNightHost,
+        img.eventGroup,
+      ]
+        .map((src) => gallery.find((g) => g.src === src)!)
+        .filter(Boolean)}
       faqTopic="Parties"
       cta={{
         title: "Pick a date for the party",

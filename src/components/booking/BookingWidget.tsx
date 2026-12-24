@@ -245,6 +245,20 @@ export function BookingWidget({
     }
   };
 
+  useEffect(() => {
+    const targetPlan = initialPlan || (initialMovie ? "movie-ticket" : "");
+    if (targetPlan) {
+      const f = findPlan(targetPlan);
+      if (f && f.plan.id !== planId) {
+        setServiceId(f.service.id);
+        selectPlan(f.plan.id);
+      }
+    }
+    if (initialMovie) setMovieId(initialMovie);
+    // Sync widget when clicking an event link with query params on /book
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialPlan, initialMovie]);
+
   const q = quote(plan, {
     hours: selectedMovie?.hours ?? hours,
     persons,

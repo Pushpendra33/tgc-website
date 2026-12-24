@@ -3,14 +3,17 @@
 import Image from "next/image";
 import { useState } from "react";
 import { Play } from "lucide-react";
-import type { Photo, VideoClip } from "@/lib/images";
+import { GALLERY_CATEGORIES, type Photo, type VideoClip } from "@/lib/images";
 import { MediaModal, type MediaItem } from "./MediaModal";
 
 type MediaTypeFilter = "all" | "photos" | "videos";
 
 export function GalleryGrid({ photos, videos = [] }: { photos: Photo[]; videos?: VideoClip[] }) {
-  const tags = ["All", ...Array.from(new Set([...photos.map((p) => p.tag), ...videos.map((v) => v.tag)]))];
-  const [tag, setTag] = useState("All");
+  const countByTag = (t: Photo["tag"]) =>
+    photos.filter((p) => p.tag === t).length + videos.filter((v) => v.tag === t).length;
+  const categories = GALLERY_CATEGORIES.filter((t) => countByTag(t) > 0);
+  const tags: ("All" | Photo["tag"])[] = ["All", ...categories];
+  const [tag, setTag] = useState<"All" | Photo["tag"]>("All");
   const [kind, setKind] = useState<MediaTypeFilter>("all");
   const [open, setOpen] = useState<MediaItem | null>(null);
 
@@ -21,11 +24,14 @@ export function GalleryGrid({ photos, videos = [] }: { photos: Photo[]; videos?:
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap gap-2" role="group" aria-label="Filter gallery by category">
-          {tags.map((t) => (
-            <button key={t} type="button" aria-pressed={t === tag} onClick={() => setTag(t)} className={`chip ${t === tag ? "!border-led text-ink" : "text-ink-muted hover:text-ink"}`}>
-              {t}
-            </button>
-          ))}
+          {tags.map((t) => {
+            const count = t === "All" ? photos.length + videos.length : countByTag(t);
+            return (
+              <button key={t} type="button" aria-pressed={t === tag} onClick={() => setTag(t)} className={`chip ${t === tag ? "!border-led text-ink" : "text-ink-muted hover:text-ink"}`}>
+                {t} <span className="text-xs opacity-65">({count})</span>
+              </button>
+            );
+          })}
         </div>
         {videos.length > 0 && (
           <div className="flex gap-1.5" role="group" aria-label="Filter by media type">
